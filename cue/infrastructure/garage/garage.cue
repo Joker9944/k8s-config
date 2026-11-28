@@ -30,7 +30,7 @@ _garageRepo: schema.#GitRepo & {
 	name: "garage"
 	url:  "https://git.deuxfleurs.fr/Deuxfleurs/garage"
 	// renovate: datasource=git-tags packageName=https://git.deuxfleurs.fr/Deuxfleurs/garage
-	tag: "v2.5.0"
+	tag: "v2.6.0"
 	ignore: """
 		# exclude all
 		/*
