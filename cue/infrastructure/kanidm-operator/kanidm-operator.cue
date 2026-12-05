@@ -24,7 +24,7 @@ _kaniop: schema.#Release & {
 	namespace: bundle.namespace
 	chart:     "kaniop"
 	// renovate: datasource=docker packageName=ghcr.io/pando85/helm-charts/kaniop
-	version:    "0.25.2"
+	version:    "0.26.0"
 	sourceName: _repo.name
 	crds:       true
 	values: {
