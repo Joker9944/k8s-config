@@ -5,7 +5,7 @@ description: The groups, OAuth2 clients and service accounts that live only in k
 tags: [kanidm, groups, oauth2, identity]
 resource: cue/infrastructure/kanidm-cluster
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-11-23T18:00:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-06T12:00:00Z }
 ---
 
 # Groups
@@ -22,7 +22,7 @@ People join tier groups only. Each tier group is a member of the app groups its 
 | `monitoring_users`  | `gotify_users`, `grafana_users`                                              |
 | `nyx_admins`        | `headlamp_admins`                                                            |
 
-`servarr_admins` serves all four servarr clients and has no `_users` counterpart. Grafana has no viewer tier: its claim map gives `grafana_users` `Editor` and `grafana_admins` `Admin`, since Editor is what unlocks Explore and Drilldown and nothing saved in the UI survives [provisioning](/platform/observability.md). The tier groups and `servarr_admins` are created by hand; every other app group comes from its app's `kanidm-oidc.txt` or, for gotify and headlamp, its kaniop CRs ([client registration](/platform/identity-kanidm.md)). `nyx_admins` has no `_users` counterpart: `headlamp_admins` is bound to `cluster-admin`, and that is the only grant.
+`servarr_admins` serves all four servarr clients and has no `_users` counterpart. Grafana has no viewer tier: its claim map gives `grafana_users` `Editor` and `grafana_admins` `Admin`, since Editor is what unlocks Explore and Drilldown and nothing saved in the UI survives [provisioning](/platform/observability.md). The tier groups and `servarr_admins` are created by hand; every other app group is a kaniop CR in its app's package ([client registration](/platform/identity-kanidm.md)). `nyx_admins` has no `_users` counterpart: `headlamp_admins` is bound to `cluster-admin`, and that is the only grant.
 
 # OAuth2 clients
 
@@ -34,8 +34,8 @@ People join tier groups only. Each tier group is a member of the app groups its 
 | `prowlarr`, `radarr-standard`, `sonarr-anime`, `sonarr-standard` | basic  | `servarr_admins`                      |
 | `openclouddesktop`                                               | public | `opencloud_admins`, `opencloud_users` |
 
-Scopes, claim maps and redirect URLs are in each client's `kanidm-oidc.txt` or CR; what they put in a token is [claim mapping](/reference/oidc-claim-mapping.md). Every client has strict redirect URIs and none has a supplementary scope map.
+Scopes, claim maps and redirect URLs are in each client's CR; what they put in a token is [claim mapping](/reference/oidc-claim-mapping.md). Every client has strict redirect URIs and none has a supplementary scope map.
 
 # Service accounts
 
-Beyond the builtins, only `opencloud`: managed by `opencloud_admins`, a member of `idm_account_mail_read`, holding one read-only API token with no expiry for its LDAPS bind. The builtin `anonymous` account is expired, so unauthenticated reads are refused.
+Beyond the builtins, only `opencloud`, a CR in its app's package: managed by `idm_admin`, a member of `idm_account_mail_read` by hand, holding one read-only API token with no expiry for its LDAPS bind. The builtin `anonymous` account is expired, so unauthenticated reads are refused.

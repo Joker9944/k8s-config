@@ -65,8 +65,9 @@ _kanidm: {
 		ldapPortName:  "ldaps"
 		// Namespaces opt in to provisioning kanidm entries with this label.
 		let provisioning = {matchLabels: schema.#KanidmProvisioningLabel}
-		groupNamespaceSelector:        provisioning
-		oauth2ClientNamespaceSelector: provisioning
+		groupNamespaceSelector:          provisioning
+		oauth2ClientNamespaceSelector:   provisioning
+		serviceAccountNamespaceSelector: provisioning
 		replicaGroups: [{
 			name:     "default"
 			replicas: 3

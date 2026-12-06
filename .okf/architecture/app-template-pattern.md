@@ -4,7 +4,7 @@ title: App-template pattern
 description: The bjw-s app-template idioms every workload follows, the chart sources, and the OIDC runbooks that sit beside them.
 tags: [helm, app-template, conventions]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-11-23T18:00:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-06T12:00:00Z }
 ---
 
 # Package shape
@@ -15,7 +15,6 @@ cue/<tree>/<name>/
   files/<config>             plaintext, read with @embed
   secrets/restic.secret.yaml the volsync credential, and nothing else
   secrets/<name>.secret.yaml everything else the workload reads
-  kanidm-oidc.txt            manual OIDC registration commands
 ```
 
 Nesting is flat: `apps/servarr/` is one package holding six releases, one namespace and one CNPG cluster, keyed per sub-app in `secrets/<app>.secret.yaml`. See [the CUE layout](/architecture/cue-layout.md).
@@ -37,7 +36,3 @@ One shape: a SOPS `Secret` manifest with `data`/`stringData` encrypted, listed i
 # Chart sources
 
 Most releases pull `app-template` from the shared `bjw-s` `HelmRepository`, which `#Bundle.repositories` defaults to. One mounts a chart directly out of a `#GitRepo` narrowed by an `ignore` block — garage (`script/helm/garage`, tag-pinned). The rest declare their upstream as a `#HelmRepo` in the bundle, opencloud's with `type: "oci"`: `opencloud-eu/helm` was archived in favour of a paid offering, and the community fork carrying it on publishes an OCI artifact rather than a chart index.
-
-# kanidm-oidc.txt
-
-Ten workloads carry one, holding the literal `kanidm` CLI commands that register the OAuth2 client, redirect URLs, groups and scope maps. **Nothing applies these** — they are a runbook, replayed by hand. See [identity](/platform/identity-kanidm.md).

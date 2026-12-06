@@ -11,17 +11,18 @@ import (
 
 bundle: schema.#Bundle & {
 	namespace: "opencloud"
-	needs: ["monitoring"]
-	// kanidm's LDAPS certificate chains to the private CA; trust-manager writes
-	// the bundle here for the volume the postRenderer mounts.
-	namespaceLabels: "vonarx.online/distribute-nyx-ca-cert-bundle": "true"
-	extraSecretFiles: [
-		"apps/opencloud/secrets/opencloud.secret.yaml",
-		"apps/opencloud/secrets/opencloud-ldap.secret.yaml",
-	]
+	needs: ["monitoring", "kanidm"]
+	namespaceLabels: {
+		// kanidm's LDAPS certificate chains to the private CA; trust-manager writes
+		// the bundle here for the volume the postRenderer mounts.
+		"vonarx.online/distribute-nyx-ca-cert-bundle": "true"
+		schema.#KanidmProvisioningLabel
+	}
+	extraSecretFiles: ["apps/opencloud/secrets/opencloud.secret.yaml"]
 	repositories: [_repo]
 	before: [_ingress, _collaboraIngress]
 	releases: [_opencloud]
+	after: [_kanidmAdmins.out, _kanidmUsers.out, _kanidmClient.out, _kanidmServiceAccount]
 }
 
 // opencloud-eu/helm was archived in favour of a paid offering; this is the
@@ -182,7 +183,7 @@ _opencloud: schema.#Release & {
 				uri:       "ldaps://kanidm.kanidm-system.svc.cluster.local:3636"
 				insecure:  false
 				bindDN:    "dn=token"
-				secretRef: "opencloud-ldap-bind"
+				secretRef: ldapTokenSecret
 				user: {baseDN: kanidmBaseDN, schema: id: "uuid"}
 				group: {baseDN: kanidmBaseDN, createBaseDN: kanidmBaseDN, schema: id: "uuid"}
 				disableUserMechanism: "none"
@@ -248,7 +249,8 @@ _opencloud: schema.#Release & {
 	}
 
 	// The chart has no extra-volume knob, so the CA for the LDAPS hop is
-	// patched in after rendering.
+	// patched in after rendering. Its LDAP bind keys are fixed, while kaniop's
+	// token Secret carries a single `token` key.
 	//
 	// The chart hardcodes collabora's probes on /hosting/discovery (~47KB). The
 	// kubelet reads only 10KiB of a probe body and hangs up, which collabora logs
@@ -262,6 +264,10 @@ _opencloud: schema.#Release & {
 				containers: [{
 					name: "opencloud"
 					volumeMounts: [{name: "ldap-ca", mountPath: "/etc/opencloud/ldap-ca", readOnly: true}]
+					env: [for svc in ["USERS", "GROUPS", "AUTH_BASIC", "IDP", "GRAPH"] {
+						name: "\(svc)_LDAP_BIND_PASSWORD"
+						valueFrom: secretKeyRef: {name: ldapTokenSecret, key: "token"}
+					}]
 				}]
 				volumes: [{name: "ldap-ca", secret: secretName: "nyx-ca-cert-bundle"}]
 			}}
@@ -277,4 +283,63 @@ _opencloud: schema.#Release & {
 		}]
 	})
 	}]}]
+}
+
+// ---------------------------------------------------------------------- kanidm
+
+_kanidmAdmins: schema.#KanidmGroup & {name: "opencloud_admins", member: "cloud_admins", ns: bundle.namespace}
+_kanidmUsers: schema.#KanidmGroup & {name: "opencloud_users", member: "cloud_users", ns: bundle.namespace}
+
+// Public on PKCE: the chart carries no client-secret setting. Mobile redirects
+// are opaque origins, matched on scheme and authority; the desktop app listens
+// on an ephemeral localhost port.
+_kanidmClient: schema.#KanidmOAuth2Client & {
+	name:        clientId
+	ns:          bundle.namespace
+	displayname: "OpenCloud"
+	origin:      "https://\(host)/"
+	redirectUrl: [
+		origin,
+		"https://\(host)/oidc-callback.html",
+		"https://\(host)/oidc-silent-redirect.html",
+		"oc://android.opencloud.eu",
+		"oc://ios.opencloud.eu",
+	]
+	groups: [_kanidmAdmins, _kanidmUsers]
+	// `roles` has to be granted as a scope as well as mapped as a claim. Only the
+	// sync clients spend offline_access.
+	scopes: ["openid", "profile", "email", "groups_name", "roles", "offline_access"]
+	spec: {
+		public:                 true
+		allowLocalhostRedirect: true
+		// PROXY_ROLE_ASSIGNMENT_OIDC_CLAIM is `roles`; the values are the proxy's
+		// own role names.
+		claimMap: [{
+			name:         "roles"
+			joinStrategy: "array"
+			valuesMap: [
+				{group: _kanidmAdmins.name, values: ["opencloudAdmin"]},
+				{group: _kanidmUsers.name, values: ["opencloudUser"]},
+			]
+		}]
+	}
+}
+
+let ldapTokenSecret = "opencloud-ldap-token"
+
+// The LDAPS bind identity. Only the entry manager can issue tokens, and kaniop
+// authenticates as idm_admin. Its membership in the builtin
+// idm_account_mail_read is set by hand.
+_kanidmServiceAccount: {
+	apiVersion: "kaniop.rs/v1beta1"
+	kind:       "KanidmServiceAccount"
+	metadata: {name: "opencloud", namespace: bundle.namespace}
+	spec: {
+		kanidmRef: schema.#KanidmRef
+		serviceAccountAttributes: {
+			displayname:    "OpenCloud LDAP Service"
+			entryManagedBy: "idm_admin"
+		}
+		apiTokens: [{label: "opencloud-ldap", purpose: "readonly", secretName: ldapTokenSecret}]
+	}
 }

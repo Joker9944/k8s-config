@@ -5,7 +5,7 @@ description: How level-3 ordering is derived from capability declarations, the c
 tags: [gitops, flux, dependencies, ordering]
 resource: cue/schema/bundle.cue
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-11-23T18:00:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-06T12:00:00Z }
 ---
 
 All ordering in the fleet lives in the level-3 Kustomizations described by [Flux topology](/architecture/flux-topology.md). They all sit in `flux-system` and name each other by plain string, so the graph is global. Which folder a bundle lives in orders nothing: `alloy → loki` runs inside `infrastructure/` exactly as `jellyfin → volsync` crosses into it.
@@ -14,20 +14,20 @@ All ordering in the fleet lives in the level-3 Kustomizations described by [Flux
 
 A consumer declares what it needs, never who provides it. `#Capability` is a closed enum and `_provider` maps each entry to exactly one bundle name, so a typo is a build error rather than a Kustomization waiting forever on a name nobody owns, and a provider can be renamed without touching a consumer.
 
-| Capability            | Provider                                              | What the consumer cannot apply without it                      |
-| --------------------- | ----------------------------------------------------- | -------------------------------------------------------------- |
-| `ingress`             | [`traefik`](/platform/networking-and-ingress.md)      | `Middleware`                                                   |
-| `certificate`         | [`cert-manager`](/platform/certificates-and-pki.md)   | `Certificate`                                                  |
-| `ingress-certificate` | [`certs-config`](/platform/certificates-and-pki.md)   | the wildcard cert and intermediate CA Traefik serves           |
-| `redis`               | `redis-operator`                                      | the ot-helm redis chart's CR                                   |
-| `block-storage`       | [`longhorn`](/platform/storage.md)                    | `VolumeSnapshotClass`, via the Kustomizations longhorn creates |
-| `postgres`            | [`cnpg`](/platform/backup-and-restore.md)             | `Cluster`, `ObjectStore`                                       |
-| `volsync`             | [`volsync`](/platform/backup-and-restore.md)          | `ReplicationSource`, `ReplicationDestination`                  |
-| `monitoring`          | [`kube-prometheus-stack`](/platform/observability.md) | `ServiceMonitor`, and the scrape classes one names             |
-| `object-storage`      | [`garage`](/platform/storage.md)                      | the S3 endpoint                                                |
-| `log-sink`            | [`loki`](/platform/observability.md)                  | the push endpoint                                              |
-| `tailscale`           | `tailscale-operator`                                  | `ProxyGroup`, `ProxyClass`                                     |
-| `kanidm`              | [`kanidm-operator`](/platform/identity-kanidm.md)     | `Kanidm`, and the group, person and OAuth2 client CRs          |
+| Capability            | Provider                                              | What the consumer cannot apply without it                              |
+| --------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------- |
+| `ingress`             | [`traefik`](/platform/networking-and-ingress.md)      | `Middleware`                                                           |
+| `certificate`         | [`cert-manager`](/platform/certificates-and-pki.md)   | `Certificate`                                                          |
+| `ingress-certificate` | [`certs-config`](/platform/certificates-and-pki.md)   | the wildcard cert and intermediate CA Traefik serves                   |
+| `redis`               | `redis-operator`                                      | the ot-helm redis chart's CR                                           |
+| `block-storage`       | [`longhorn`](/platform/storage.md)                    | `VolumeSnapshotClass`, via the Kustomizations longhorn creates         |
+| `postgres`            | [`cnpg`](/platform/backup-and-restore.md)             | `Cluster`, `ObjectStore`                                               |
+| `volsync`             | [`volsync`](/platform/backup-and-restore.md)          | `ReplicationSource`, `ReplicationDestination`                          |
+| `monitoring`          | [`kube-prometheus-stack`](/platform/observability.md) | `ServiceMonitor`, and the scrape classes one names                     |
+| `object-storage`      | [`garage`](/platform/storage.md)                      | the S3 endpoint                                                        |
+| `log-sink`            | [`loki`](/platform/observability.md)                  | the push endpoint                                                      |
+| `tailscale`           | `tailscale-operator`                                  | `ProxyGroup`, `ProxyClass`                                             |
+| `kanidm`              | [`kanidm-operator`](/platform/identity-kanidm.md)     | `Kanidm`, and the group, person, OAuth2 client and service account CRs |
 
 **A capability is something whose absence fails the apply, which in practice means a CRD.** Runtime coupling is not a capability: a PVC naming a StorageClass that does not exist yet stays `Pending` and binds later, so storage classes are deliberately absent from the enum. Declaring them would also close a cycle — `traefik`'s OIDC Redis volumes are on the default `longhorn` class, and longhorn's own bundle needs `ingress`.
 
@@ -51,7 +51,7 @@ Each arrow runs from consumer to provider and carries the capability that put it
 
 <!-- capability-graph:begin -->
 
-32 bundles, 44 edges.
+32 bundles, 45 edges.
 
 ```mermaid
 flowchart BT
@@ -124,6 +124,7 @@ flowchart BT
   loki -->|object-storage| garage
   longhorn_config -->|block-storage| longhorn
   opencloud -->|ingress| traefik
+  opencloud -->|kanidm| kanidm_operator
   opencloud -->|monitoring| kube_prometheus_stack
   qbittorrent -->|volsync| volsync
   servarr -->|ingress| traefik
