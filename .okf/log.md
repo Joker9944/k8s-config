@@ -2,6 +2,7 @@
 
 ## 2026-12-07
 
+- servarr's per-app Secrets are derived from `_arrs` — [app-template pattern](/architecture/app-template-pattern.md)
 - A value that needs a trailing newline appends it as a literal; 1Password drops it — [declared Secrets](/workflows/secrets.md)
 - `secrets-apply` labels its Secrets and annotates each with its items' last 1Password edit; a moved Secret drops Flux's leftover metadata — [declared Secrets](/workflows/secrets.md)
 - Each restic repository's password is the vault item `restic-<app>` — [CUE layout](/architecture/cue-layout.md), [adding an app](/workflows/adding-an-app.md)

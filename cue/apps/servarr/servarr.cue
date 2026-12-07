@@ -508,14 +508,38 @@ bundle: schema.#Bundle & {
 	namespace: "servarr"
 	needs: ["postgres", "kanidm"]
 	namespaceLabels: schema.#KanidmProvisioningLabel
-	extraSecretFiles: [
-		"apps/servarr/secrets/cnpg.secret.yaml",
-		"apps/servarr/secrets/oidc-user.secret.yaml",
-		"apps/servarr/secrets/prowlarr.secret.yaml",
-		"apps/servarr/secrets/radarr-standard.secret.yaml",
-		"apps/servarr/secrets/sonarr-anime.secret.yaml",
-		"apps/servarr/secrets/sonarr-standard.secret.yaml",
-	]
+	// Per-app Secrets are derived from _arrs like the CNPG roles, so adding an
+	// app cannot forget one.
+	secrets: list.Concat([
+		[
+			{
+				name: "backup-s3-credentials"
+				stringData: {
+					accessKey: {item: "s3-backup", field: "access key id"}
+					secretKey: {item: "s3-backup", field: "credential"}
+				}
+			},
+			{
+				name: "servarr-oidc-user"
+				stringData: USER_IDENTIFIER: {item: "servarr-oidc-user", field: "user identifier"}
+			},
+		],
+		[for role in ["servarr", for a in _arrs {a.name}] {
+			name: "\(role)-cnpg-user"
+			stringData: {
+				username: role
+				password: {item: "servarr-cnpg-\(role)", field: "password"}
+			}
+		}],
+		[for a in _arrs {
+			name: "\(a.name)-api-key"
+			stringData: key: {item: "\(a.name)-api-key", field: "credential"}
+		}],
+		[for a in _arrs if a.oidc == "plugin" {
+			name: "\(a.name)-oidc"
+			stringData: SESSION_ENCRYPTION_KEY: {item: "\(a.name)-oidc", field: "password"}
+		}],
+	])
 	before: [
 		{
 			apiVersion: "v1"

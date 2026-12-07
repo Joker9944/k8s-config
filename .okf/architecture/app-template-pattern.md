@@ -4,7 +4,7 @@ title: App-template pattern
 description: The bjw-s app-template idioms every workload follows, the chart sources, and the OIDC runbooks that sit beside them.
 tags: [helm, app-template, conventions]
 status: stable
-generated: { by: claude-code/opus-5-5, at: 2026-12-06T12:00:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-07T23:30:00Z }
 ---
 
 # Package shape
@@ -17,7 +17,7 @@ cue/<tree>/<name>/
   secrets/<name>.secret.yaml everything else the workload reads
 ```
 
-Nesting is flat: `apps/servarr/` is one package holding six releases, one namespace and one CNPG cluster, keyed per sub-app in `secrets/<app>.secret.yaml`. See [the CUE layout](/architecture/cue-layout.md).
+Nesting is flat: `apps/servarr/` is one package holding six releases, one namespace and one CNPG cluster; its per-app Secrets and CNPG roles are both derived from `_arrs`. See [the CUE layout](/architecture/cue-layout.md).
 
 # HelmRelease idioms
 
@@ -31,7 +31,7 @@ Almost every workload uses the bjw-s `app-template` chart through `#AppRelease`,
 
 # Secrets
 
-One shape: a SOPS `Secret` manifest with `data`/`stringData` encrypted, listed in the bundle's `secretFiles` and copied verbatim beside the generated manifests. The workload reads it through whatever its chart offers — `secretKeyRef`, `envFrom`, `existingSecret`, a mounted volume. No release takes its values from a Secret. Details of which rule encrypts what are in [secrets and SOPS](/workflows/secrets-sops.md).
+A bundle declares its Secrets in `secrets` — keys and where each value comes from, never the value — and `secrets-apply` creates them outside Flux; a few not yet moved are still SOPS manifests in `secretFiles`. The workload reads a Secret through whatever its chart offers — `secretKeyRef`, `envFrom`, `existingSecret`, a mounted volume. No release takes its values from a Secret. See [declared Secrets](/workflows/secrets.md).
 
 # Chart sources
 
