@@ -4,12 +4,18 @@ package kubeprometheusstack
 
 import "github.com/joker9944/k8s-config/schema"
 
+let gotifyURLSecret = "alertmanager-gotify-joker9944-url"
+
 bundle: schema.#Bundle & {
 	namespace: "kube-prometheus-stack"
 	wait:      true
-	extraSecretFiles: [
-		"infrastructure/kube-prometheus-stack/secrets/joker9944.secret.yaml",
-	]
+	secrets: [{
+		name: gotifyURLSecret
+		stringData: url: [
+			"http://gotify-alertmanager-bridge.gotify.svc.cluster.local/webhook?token=",
+			{item: "alertmanager-gotify-token", field: "credential"},
+		]
+	}]
 	repositories: [_prometheusCommunity]
 	namespaceLabels: {
 		// required for node-exporter
@@ -76,8 +82,6 @@ _kps: schema.#Release & {
 	// so the URL is a credential. url_file keeps it out of the artifact: the
 	// operator models the field and alertmanager re-reads the file per
 	// notification, so rotating the Secret needs no restart.
-	let gotifyURLSecret = "alertmanager-gotify-joker9944-url"
-
 	values: {
 		alertmanager: {
 			alertmanagerSpec: secrets: [gotifyURLSecret]
