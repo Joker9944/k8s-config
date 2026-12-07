@@ -2,6 +2,7 @@
 
 ## 2026-12-07
 
+- A value that needs a trailing newline appends it as a literal; 1Password drops it — [declared Secrets](/workflows/secrets.md)
 - `secrets-apply` labels its Secrets and annotates each with its items' last 1Password edit; a moved Secret drops Flux's leftover metadata — [declared Secrets](/workflows/secrets.md)
 - Each restic repository's password is the vault item `restic-<app>` — [CUE layout](/architecture/cue-layout.md), [adding an app](/workflows/adding-an-app.md)
 - Moving a Secret off SOPS annotates it as `secrets-apply`, because Flux takes over fields of any `kubectl*` manager — [declared Secrets](/workflows/secrets.md)

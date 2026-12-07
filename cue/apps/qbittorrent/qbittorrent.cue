@@ -6,7 +6,18 @@ import "github.com/joker9944/k8s-config/schema"
 
 bundle: schema.#Bundle & {
 	namespace: "qbittorrent"
-	extraSecretFiles: ["apps/qbittorrent/secrets/qbittorrent.secret.yaml"]
+	secrets: [{
+		name: "qbittorrent-vpn-config"
+		stringData: {
+			VPN_SERVICE_PROVIDER: {item: "qbittorrent-vpn", field: "provider"}
+			VPN_TYPE: {item: "qbittorrent-vpn", field: "type"}
+			SERVER_REGIONS: {item: "qbittorrent-vpn", field: "server regions"}
+			FIREWALL_VPN_INPUT_PORTS: {item: "qbittorrent-vpn", field: "input ports"}
+			WIREGUARD_ADDRESSES: {item: "qbittorrent-vpn", field: "addresses"}
+			WIREGUARD_PRIVATE_KEY: {item: "qbittorrent-vpn", field: "private key"}
+			WIREGUARD_PRESHARED_KEY: {item: "qbittorrent-vpn", field: "preshared key"}
+		}
+	}]
 	// gluetun runs as root with NET_ADMIN to bring up the tunnel
 	namespaceLabels: "pod-security.kubernetes.io/enforce": "privileged"
 	// the only ingress here is served from the tailnet, so no Traefik middleware
@@ -47,9 +58,8 @@ _qbittorrent: schema.#AppRelease & {
 	}
 
 	_backup: schema.#VolsyncRestic & {
-		app:        name, vol:  "config", size: configSize
-		"uid":      uid, "gid": gid
-		secretFile: "apps/qbittorrent/secrets/restic.secret.yaml"
+		app:   name, vol:  "config", size: configSize
+		"uid": uid, "gid": gid
 	}
 	backups: [_backup]
 

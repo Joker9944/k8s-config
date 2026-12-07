@@ -10,7 +10,14 @@ bundle: schema.#Bundle & {
 	// back is within baseline
 	namespaceLabels: "pod-security.kubernetes.io/enforce": "baseline"
 	middlewares: false
-	extraSecretFiles: ["apps/valheim/secrets/valheim.secret.yaml"]
+	secrets: [{
+		name: "valheim"
+		stringData: {
+			SERVER_PASS: {item: "valheim", field: "password"}
+			// 1Password drops a trailing newline
+			"permittedlist.txt": [{item: "valheim", field: "permitted list"}, "\n"]
+		}
+	}]
 	releases: [_valheim]
 }
 
@@ -25,9 +32,8 @@ _valheim: schema.#AppRelease & {
 	let listsDir = "/etc/valheim-lists"
 
 	_backup: schema.#VolsyncRestic & {
-		app:        name, vol:  "config", size: configSize
-		"uid":      uid, "gid": gid
-		secretFile: "apps/valheim/secrets/restic.secret.yaml"
+		app:   name, vol:  "config", size: configSize
+		"uid": uid, "gid": gid
 	}
 	backups: [_backup]
 
