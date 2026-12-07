@@ -40,12 +40,19 @@ Put the new value in the vault and run `secrets-apply`. Consumers that read the 
 
 # Moving a Secret off SOPS
 
-`secrets-apply --check` must report it `same`. Then `kubectl annotate secret <name> kustomize.toolkit.fluxcd.io/prune=disabled --field-manager=secrets-apply`, commit the declaration with the SOPS document removed, let Flux reconcile, run `secrets-apply`. The annotation keeps Flux from pruning the Secret it no longer ships, so it never disappears. Finally drop what Flux leaves behind — it does not remove its own labels when it stops tracking an object, and `secrets-apply` only owns what it sends:
+`secrets-apply --check` must report it `same`. Then `kubectl annotate secret <name> kustomize.toolkit.fluxcd.io/prune=disabled --field-manager=secrets-apply`, commit the declaration with the SOPS document removed, let Flux reconcile, run `secrets-apply`. The annotation keeps Flux from pruning the Secret it no longer ships, so it never disappears. Finally drop what Flux leaves behind. It removes nothing of its own when it stops tracking an object, and `secrets-apply` only owns what it sends: the first apply sends the same values, so kustomize-controller keeps co-owning every data key, and a key later dropped from the declaration would survive.
 
 ```
-kubectl -n <ns> label secret <name> kustomize.toolkit.fluxcd.io/name- kustomize.toolkit.fluxcd.io/namespace-
-kubectl -n <ns> annotate secret <name> kustomize.toolkit.fluxcd.io/prune-
+set ns <ns>
+set name <name>
+kubectl label secret -n "$ns" "$name" kustomize.toolkit.fluxcd.io/name- kustomize.toolkit.fluxcd.io/namespace-
+kubectl annotate secret -n "$ns" "$name" kustomize.toolkit.fluxcd.io/prune-
+kubectl get secret -n "$ns" "$name" --show-managed-fields -o json \
+  | jq -c '{metadata: {managedFields: [.metadata.managedFields[] | select(.manager != "kustomize-controller")]}}' \
+  | kubectl patch secret -n "$ns" "$name" --type=merge --patch-file=/dev/stdin
 ```
+
+Afterwards `secrets-apply` is the Secret's only field manager.
 
 **The field manager is load-bearing.** On every apply kustomize-controller takes over fields owned by any `Update` manager whose name starts with `kubectl`, so a plain `kubectl annotate` (manager `kubectl-annotate`) loses the annotation at the next reconcile of the old revision, and garbage collection then deletes the Secret.
 

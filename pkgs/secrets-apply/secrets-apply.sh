@@ -106,7 +106,9 @@ jq -r '.refs[] | "\(.var)=\(.ref)"' <<<"$plan" >"$envfile"
 
 export SECRETS_APPLY_PLAN=$plan SECRETS_APPLY_CHECK=$check SECRETS_APPLY_INNER=1
 if [ -s "$envfile" ]; then
-	op run --env-file="$envfile" -- "$0"
+	# The status lines carry names, never values; masking would only garble a
+	# name that contains a value, such as grafana-admin.
+	op run --no-masking --env-file="$envfile" -- "$0"
 else
 	"$0"
 fi

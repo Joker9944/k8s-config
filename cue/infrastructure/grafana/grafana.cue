@@ -13,7 +13,13 @@ bundle: schema.#Bundle & {
 	namespace: "grafana"
 	needs: ["monitoring", "kanidm"]
 	namespaceLabels: schema.#KanidmProvisioningLabel
-	extraSecretFiles: ["infrastructure/grafana/secrets/grafana.secret.yaml"]
+	secrets: [{
+		name: "grafana-admin"
+		stringData: {
+			username: {item: "grafana-admin", field: "username"}
+			password: {item: "grafana-admin", field: "password"}
+		}
+	}]
 	repositories: [_repo]
 	before: [_dashboards.out]
 	releases: [_grafana]

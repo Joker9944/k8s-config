@@ -10,7 +10,19 @@ bundle: schema.#Bundle & {
 	namespace: "gotify"
 	needs: ["monitoring", "postgres", "kanidm"]
 	namespaceLabels: schema.#KanidmProvisioningLabel
-	extraSecretFiles: ["infrastructure/gotify/secrets/gotify.secret.yaml"]
+	secrets: [
+		{
+			name: "gotify-default-user"
+			stringData: {
+				GOTIFY_DEFAULTUSER_NAME: {item: "gotify-admin", field: "username"}
+				GOTIFY_DEFAULTUSER_PASS: {item: "gotify-admin", field: "password"}
+			}
+		},
+		{
+			name: "gotify-alertmanager-bridge-default-token"
+			stringData: GOTIFY_TOKEN: {item: "gotify-alertmanager-bridge", field: "credential"}
+		},
+	]
 	before: [_logs.out]
 	releases: [_gotify, _bridge]
 	after: [_kanidmAdmins.out, _kanidmUsers.out, _kanidmClient.out]
@@ -64,7 +76,6 @@ _gotify: schema.#AppRelease & {
 		"uid":      uid
 		"gid":      gid
 		accessMode: "ReadWriteMany"
-		secretFile: "infrastructure/gotify/secrets/restic.secret.yaml"
 	}
 	backups: [_backup]
 
