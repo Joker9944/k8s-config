@@ -18,7 +18,50 @@ bundle: schema.#Bundle & {
 		"vonarx.online/distribute-nyx-ca-cert-bundle": "true"
 		schema.#KanidmProvisioningLabel
 	}
-	extraSecretFiles: ["apps/opencloud/secrets/opencloud.secret.yaml"]
+	secrets: [
+		{
+			name: "opencloud-collabora-credentials"
+			stringData: {
+				username: {item: "opencloud-collabora", field: "username"}
+				password: {item: "opencloud-collabora", field: "password"}
+			}
+		},
+		{
+			name: "opencloud-s3"
+			stringData: {
+				accessKey: {item: "garage-opencloud", field: "access key id"}
+				secretKey: {item: "garage-opencloud", field: "credential"}
+			}
+		},
+		{
+			name: "opencloud-admin"
+			stringData: adminPassword: {item: "opencloud-admin", field: "password"}
+		},
+		{
+			name: "opencloud-init"
+			stringData: {
+				// Identifiers, not credentials. storageUsersMountID is what every stored
+				// file reference resolves against, so none of these may ever change.
+				adminUserID:         "b838e2f1-a2b7-447a-b269-dec3c77cf76f"
+				systemUserID:        "1b6adadf-22a7-49eb-bfbd-89bd1fcd504b"
+				serviceAccountID:    "f1340166-0783-4ea5-af7b-19314bd36969"
+				graphApplicationID:  "e734df79-8729-49f6-b487-a429992eafdb"
+				storageUsersMountID: "dec42b54-1f84-499f-8e4c-33c0eca858b1"
+
+				idmServicePassword: {item: "opencloud-internal", field: "idm service password"}
+				idmRevaServicePassword: {item: "opencloud-internal", field: "idm reva service password"}
+				idmIdpServicePassword: {item: "opencloud-internal", field: "idm idp service password"}
+				jwtSecret: {item: "opencloud-internal", field: "jwt secret"}
+				machineAuthApiKey: {item: "opencloud-internal", field: "machine auth api key"}
+				transferSecret: {item: "opencloud-internal", field: "transfer secret"}
+				serviceAccountSecret: {item: "opencloud-internal", field: "service account secret"}
+				collaborationWopiSecret: {item: "opencloud-internal", field: "collaboration wopi secret"}
+				systemUserApiKey: {item: "opencloud-internal", field: "system user api key"}
+				urlSigningSecret: {item: "opencloud-internal", field: "url signing secret"}
+				thumbnailsTransferSecret: {item: "opencloud-internal", field: "thumbnails transfer secret"}
+			}
+		},
+	]
 	repositories: [_repo]
 	before: [_ingress, _collaboraIngress]
 	releases: [_opencloud]
