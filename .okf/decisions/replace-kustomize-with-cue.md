@@ -4,7 +4,7 @@ title: Replace kustomize with CUE
 description: CUE replaces kustomize as the composition layer; Flux, HelmReleases and the bjw-s app-template chart stay, and rendered manifests reach the cluster as a signed OCI artifact.
 tags: [cue, kustomize, gitops, flux, decision]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-11-23T18:00:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-08T00:30:00Z }
 stale_after: 2027-03-05
 sources:
   - id: fluxcd-cues
@@ -66,15 +66,10 @@ artifact is cosign-signed by the same machinery that signs
 [the repo's images](/workflows/images-and-ci.md), and verified in-cluster via
 `OCIRepository.spec.verify`.
 
-**Secrets are passthrough files that CUE never reads.** Every secret takes the
-`manifests/secret.yaml` shape already used by most of them: a real Secret
-manifest with only `data`/`stringData` encrypted. `secretGenerator` is dropped,
-which also removes the generated-name hash. Each bundle declares its files in a
-`secretFiles` list; the render step copies them verbatim beside the generated
-manifests. They are deliberately **not** embedded — embedding reproduces the
-shape `forbid_secrets` rejects. Naming matters: a converted file must match the
-`secret.yaml` rule, not the whole-file `.sops.yaml` one. See
-[secrets and SOPS](/workflows/secrets-sops.md).
+**Secrets carry no values in CUE.** `secretGenerator` is dropped, which also
+removes the generated-name hash. A bundle declares each Secret's keys and where
+their values come from, and the Secrets are applied outside the artifact — see
+[secret values live in 1Password](/decisions/secrets-out-of-repo.md).
 
 **Layout** is a package per workload, collected by one package that is at once
 the cluster overlay, the unit of rendering and the OCI artifact. `base/` and

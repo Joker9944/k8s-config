@@ -4,7 +4,7 @@ title: One manifests artifact
 description: Every bundle ships in the one nyx-manifests OCI artifact; the per-tier artifacts are gone, and rendering stays in CI.
 tags: [gitops, flux, oci, cue, decision]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-11-23T18:00:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-08T00:30:00Z }
 ---
 
 # Decision
@@ -27,8 +27,8 @@ If the churn becomes a problem, Flux's `ArtifactGenerator` (the opt-in source-wa
 
 # Rejected
 
-| Option                                   | Why not                                                                                                                                                                                                  |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| One artifact per bundle                  | 32 OCIRepositories, signature checks and GHCR packages, a dynamic CI matrix, and the level-3 sync layer needs a home of its own — all to avoid churn.                                                    |
-| flux-kcl-controller and a rewrite in KCL | `KCLRun` has no SOPS decryption and no `deletionPolicy`; the controller is `v1alpha1` with effectively one maintainer, and v0.12.0 shipped a chart that crash-looped. It would deploy the whole cluster. |
-| A CUE controller of our own              | Reading git directly trades the cosign-on-`main` trust anchor for commit-signature verification of every commit; keeping OCI keeps CI in the deploy path and removes the reason to write it.             |
+| Option                                   | Why not                                                                                                                                                                                      |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One artifact per bundle                  | 32 OCIRepositories, signature checks and GHCR packages, a dynamic CI matrix, and the level-3 sync layer needs a home of its own — all to avoid churn.                                        |
+| flux-kcl-controller and a rewrite in KCL | `KCLRun` has no `deletionPolicy`; the controller is `v1alpha1` with effectively one maintainer, and v0.12.0 shipped a chart that crash-looped. It would deploy the whole cluster.            |
+| A CUE controller of our own              | Reading git directly trades the cosign-on-`main` trust anchor for commit-signature verification of every commit; keeping OCI keeps CI in the deploy path and removes the reason to write it. |

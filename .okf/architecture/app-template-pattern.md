@@ -4,7 +4,7 @@ title: App-template pattern
 description: The bjw-s app-template idioms every workload follows, the chart sources, and the OIDC runbooks that sit beside them.
 tags: [helm, app-template, conventions]
 status: stable
-generated: { by: claude-code/opus-5-5, at: 2026-12-07T23:30:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-08T00:30:00Z }
 ---
 
 # Package shape
@@ -31,7 +31,7 @@ Almost every workload uses the bjw-s `app-template` chart through `#AppRelease`,
 
 # Secrets
 
-A bundle declares its Secrets in `secrets` — keys and where each value comes from, never the value — and `secrets-apply` creates them outside Flux; a few not yet moved are still SOPS manifests in `secretFiles`. The workload reads a Secret through whatever its chart offers — `secretKeyRef`, `envFrom`, `existingSecret`, a mounted volume. No release takes its values from a Secret. See [declared Secrets](/workflows/secrets.md).
+A bundle declares its Secrets in `secrets` — keys and where each value comes from, never the value — and `secrets-apply` creates them outside Flux. The workload reads a Secret through whatever its chart offers — `secretKeyRef`, `envFrom`, `existingSecret`, a mounted volume. No release takes its values from a Secret. See [declared Secrets](/workflows/secrets.md).
 
 # Chart sources
 

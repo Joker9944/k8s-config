@@ -42,8 +42,8 @@ _source: {
 
 // The level-2 Kustomization. It reconciles the artifact's sync/ directory rather
 // than its root, because kustomize-controller's generated kustomization walks
-// subdirectories: at the root this would apply every workload itself, without
-// the decryption only level 3 carries.
+// subdirectories: at the root this would apply every workload itself, on top
+// of level 3.
 _sync: {
 	name: string
 	out: fluxKustomize.#Kustomization & {

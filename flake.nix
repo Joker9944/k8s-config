@@ -55,16 +55,10 @@
             '';
           }
           {
-            package = pkgs.sops;
-          }
-          {
             package = pkgs.cue;
           }
           {
             package = secrets-apply;
-          }
-          {
-            package = pkgs.age;
           }
           {
             package = pkgs.grafana-alloy;

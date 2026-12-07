@@ -5,7 +5,7 @@ description: What the Nix flake provides — the envParts list that drives both 
 tags: [nix, flake, dev-shell, tooling]
 resource: flake.nix
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-11-23T18:00:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-08T00:30:00Z }
 ---
 
 # The dev shell
@@ -19,7 +19,7 @@ Tools are declared **once** in the `envParts` list — a package plus an optiona
 | `kubectl`         | bash completion; `garage` alias running the CLI inside the `garage-0` pod |
 | `fluxcd`          | bash completion                                                           |
 | `kubernetes-helm` | bash completion                                                           |
-| `sops`, `age`     | —                                                                         |
+| `secrets-apply`   | — see [declared Secrets](/workflows/secrets.md)                           |
 | `cue`             | —                                                                         |
 | `grafana-alloy`   | —                                                                         |
 | `mcp-grafana`     | reads a gitignored `.env` when one exists                                 |
@@ -35,7 +35,7 @@ Tools are declared **once** in the `envParts` list — a package plus an optiona
 
 # Flake outputs
 
-- `packages` — one program (`sops-pre-commit`), three OCI images, `cue-render-nyx-manifests` and `cue-render-bootstrap`.
+- `packages` — three programs (`sops-pre-commit`, `capability-graph`, `secrets-apply`), three OCI images, `cue-render-nyx-manifests` and `cue-render-bootstrap`.
 - `apps` — generated from `envParts`.
 - `checks.default` = `checks.preCommitHooks`; `checks.cueVet` vets the CUE module, so `nix flake check` covers both.
 - `formatter` — a wrapper running `pre-commit run --all-files` against the generated config, so `nix fmt` runs the whole hook suite rather than a formatter.

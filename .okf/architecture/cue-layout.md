@@ -4,7 +4,7 @@ title: CUE layout
 description: How the CUE tree is organized — a package per workload, one collector package, and the language mechanics that force that shape.
 tags: [cue, layout, gitops]
 status: stable
-generated: { by: claude-code/opus-5-5, at: 2026-12-07T20:00:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-08T00:30:00Z }
 stale_after: 2027-03-06
 ---
 
@@ -88,7 +88,7 @@ The annotations come from `#IngressAnnotations`, which derives the middleware re
 
 `#AlloyPipeline` is the same shape for logs: it takes a workload's `.alloy` file and emits both the ConfigMap the alloy sidecar collects and the `logs.vonarx.online/pipeline` label the workload's pods have to carry, because a pipeline that claims pods no pod claims back is silently dead. See [observability](/platform/observability.md).
 
-`#VolsyncRestic` declares its credential Secret itself, as a [declared Secret](/workflows/secrets.md) built from the `s3-backup` item, its `resticItem` (`restic-<app>` unless set) and its `repositoryPath` (`<app>/<vol>` unless set — kanidm's repository lives at `kanidm-cluster/data`, and a changed path starts an empty repository rather than moving the backups), so a [backup](/platform/backup-and-restore.md) and the credential it cannot run without are declared together. A repository still on SOPS sets `secretFile` to `<workload>/secrets/restic.secret.yaml` instead. It exposes the `<app>-restic-<vol>` name the Secret and the `ReplicationSource` have to agree on. `#Bundle.secretFiles` is derived from the backups still on a file plus `extraSecretFiles`, deduplicated through a struct, because a workload usually keeps its restic credential in the same file as its other Secrets. CUE holds the path and never the ciphertext, so it can force the credential to be _named_ and its file shipped, but nothing confirms the file contains it.
+`#VolsyncRestic` declares its credential Secret itself, as a [declared Secret](/workflows/secrets.md) built from the `s3-backup` item, its `resticItem` (`restic-<app>` unless set) and its `repositoryPath` (`<app>/<vol>` unless set — kanidm's repository lives at `kanidm-cluster/data`, and a changed path starts an empty repository rather than moving the backups), so a [backup](/platform/backup-and-restore.md) and the credential it cannot run without are declared together. It exposes the `<app>-restic-<vol>` name the Secret and the `ReplicationSource` have to agree on. `#Bundle` collects each backup's Secret alongside its own `secrets`.
 
 **No release takes its values from a Secret.** `spec.valuesFrom` merges the payload into the release, so the material stops being a Secret the moment the chart renders — loki's S3 credentials landed in a plain `ConfigMap` that way. Every workload uses its chart's own mechanism instead: `secretKeyRef` and `envFrom` where the chart offers them, and for loki `-config.expand-env=true` with the credentials injected per component. `#Release` carries no field for the old shape, so a bundle cannot reintroduce it.
 
@@ -120,12 +120,7 @@ The sync manifests sit in `sync/` rather than at the artifact root because
 `#Manifests.sync` generates them, which is what retires `common-sync-patch`: interval,
 timeout, prune, `sourceRef` and `decryption` were that component's entire content.
 
-Secrets are copied with `tool/file.Read` into `tool/file.Create`. That is not the
-thing the rules forbid — what is forbidden is `@embed` on a SOPS file, which puts
-ciphertext into a `.cue` file and reproduces the shape `forbid_secrets` rejects.
-The copy happens at command time, lands in no source file, and decrypts nothing.
-
-A workload's plaintext files and SOPS secrets live in its own package; [secrets and SOPS](/workflows/secrets-sops.md) has the naming rule each file has to match.
+A workload's plaintext files live in its own package, and so do its [declared Secrets](/workflows/secrets.md).
 
 # What the mechanics force
 

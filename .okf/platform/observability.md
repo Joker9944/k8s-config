@@ -4,7 +4,7 @@ title: Observability
 description: The metrics, logs and notification path — kube-prometheus-stack, Grafana, Loki fed by Alloy, and Gotify running a repo-built image.
 tags: [prometheus, grafana, loki, alloy, gotify, alerting]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-11-26T15:00:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-08T00:30:00Z }
 ---
 
 # The workloads
@@ -85,7 +85,7 @@ Nothing in the cluster watches `Watchdog`, but `LokiWatchdog` is watched from Pr
 
 Naming `route.routes` replaces the chart's default list wholesale, so Watchdog — the heartbeat that must never stop firing — is restated to `null` beside `LokiWatchdog`, its counterpart on Loki's ruler.
 
-The bridge chooses its Gotify application from a `?token=` on the webhook URL, so the receiver's URL is a credential and is not written in the release. It sets `url_file` instead, against a SOPS Secret named in `alertmanagerSpec.secrets`, which the operator mounts at `/etc/alertmanager/secrets/<name>/`. prometheus-operator re-marshals the raw config through its own structs and silently drops what it does not model: it does model `url_file`, but strips it below Alertmanager 0.26.0 and discards it outright when `url` is set alongside. Alertmanager reads the file inside each notification rather than at config load, so rotating the Secret needs no restart. The bridge's own `GOTIFY_TOKEN` is only the fallback for a request that carries no `?token=`; it holds a literal placeholder because the bridge exits 1 when it is unset, not because anything reads it. **The bridge rejects an alert with no `description` annotation** (`400 Missing annotation: description`), and the undelivered notification fires `AlertmanagerFailedToSendAlerts` on top — so every rule written here carries `description`, not just `summary`.
+The bridge chooses its Gotify application from a `?token=` on the webhook URL, so the receiver's URL is a credential and is not written in the release. It sets `url_file` instead, against a [declared Secret](/workflows/secrets.md) named in `alertmanagerSpec.secrets`, which the operator mounts at `/etc/alertmanager/secrets/<name>/`. prometheus-operator re-marshals the raw config through its own structs and silently drops what it does not model: it does model `url_file`, but strips it below Alertmanager 0.26.0 and discards it outright when `url` is set alongside. Alertmanager reads the file inside each notification rather than at config load, so rotating the Secret needs no restart. The bridge's own `GOTIFY_TOKEN` is only the fallback for a request that carries no `?token=`; it holds a literal placeholder because the bridge exits 1 when it is unset, not because anything reads it. **The bridge rejects an alert with no `description` annotation** (`400 Missing annotation: description`), and the undelivered notification fires `AlertmanagerFailedToSendAlerts` on top — so every rule written here carries `description`, not just `summary`.
 
 Gotify itself runs upstream's own `ghcr.io/gotify/server`, which puts its version under renovate's no-comment image manager — see [images and CI](/workflows/images-and-ci.md). Gotify keeps state in its own CNPG cluster and uses `ghcr.io/joker9944/postgresql-client`, another repo-built image, as a helper container.
 

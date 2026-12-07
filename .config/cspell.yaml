@@ -11,13 +11,9 @@ dictionaryDefinitions:
 ignorePaths:
   - cspell.yaml
   - /result
-  - /.sops.yaml
   - .gitignore
   - flake.lock
   - "**/cue.mod/gen/**"
-  - "*.sops.yaml"
-  - "*.sops.yml"
-  - "*secret.yaml"
   - "*.json"
   - /**/flux-system/*.yaml
 dictionaries:

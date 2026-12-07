@@ -5,12 +5,12 @@ description: The two issuance paths — public ACME wildcard and a private root/
 tags: [cert-manager, tls, pki, trust-manager]
 resource: cue/infrastructure/certs-config
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-11-23T18:00:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-08T00:30:00Z }
 ---
 
 # Public path
 
-`cloudflare-production` is the one ACME `ClusterIssuer`, solving DNS-01 against Cloudflare with the API token in `cloudflare-secret.sops.yaml`. They issue a single Certificate, `wildcard-vonarx-online` in the `cert-manager` namespace, covering `vonarx.online`, `*.vonarx.online`, `*.s3.vonarx.online` and `*.web.vonarx.online`.
+`cloudflare-production` is the one ACME `ClusterIssuer`, solving DNS-01 against Cloudflare with the API token in the [declared Secret](/workflows/secrets.md) `cloudflare-api-token`. They issue a single Certificate, `wildcard-vonarx-online` in the `cert-manager` namespace, covering `vonarx.online`, `*.vonarx.online`, `*.s3.vonarx.online` and `*.web.vonarx.online`.
 
 Every public ingress in the repo references `secretName: wildcard-vonarx-online-cert` — the one wildcard is the whole public TLS story.
 

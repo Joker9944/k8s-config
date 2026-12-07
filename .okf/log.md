@@ -2,6 +2,8 @@
 
 ## 2026-12-08
 
+- SOPS is gone: no `.sops.yaml`, no `decryption` on level 3, no `sops-age` in bootstrap, no `secretFiles` plumbing; its guardrail moved to declared Secrets — [declared Secrets](/workflows/secrets.md), [Flux topology](/architecture/flux-topology.md), [CUE layout](/architecture/cue-layout.md), [dev environment](/workflows/dev-environment.md), [formatting and cspell](/workflows/formatting-and-cspell.md)
+- Secret values live in 1Password — [decision](/decisions/secrets-out-of-repo.md)
 - `#VolsyncRestic.repositoryPath` overrides the `<app>/<vol>` path; certs-config and kanidm-cluster leave SOPS, which leaves no Secret in it — [CUE layout](/architecture/cue-layout.md)
 
 ## 2026-12-07

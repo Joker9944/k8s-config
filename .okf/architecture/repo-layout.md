@@ -4,7 +4,7 @@ title: Repository layout
 description: The top-level trees of k8s-config, and why everything Kubernetes-shaped lives under one CUE module.
 tags: [gitops, layout]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-11-23T18:00:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-08T00:30:00Z }
 ---
 
 # Trees
@@ -20,8 +20,7 @@ generated: { by: claude-code/opus-5, at: 2026-11-23T18:00:00Z }
 # One module, one root
 
 Everything the cluster runs is inside `cue/`, because CUE resolves imports and
-`@embed` against the module root and [`#Bundle.secretFiles`](/architecture/cue-layout.md)
-holds module-relative paths. Putting the module anywhere but its own directory
+`@embed` against the module root. Putting the module anywhere but its own directory
 would scatter `apps/`, `infrastructure/`, `schema/` and `cue.mod/` across the
 repository root for no gain.
 

@@ -164,10 +164,6 @@ import "strings"
 	// gotify's data volume is ReadWriteMany; every other backed-up volume is RWO.
 	accessMode: string | *"ReadWriteOnce"
 
-	// The SOPS manifest still holding this repository's credential Secret. Empty
-	// once the credential is declared by `secret` instead.
-	secretFile: string | *""
-
 	// The vault item holding the repository password.
 	resticItem: string | *"restic-\(app)"
 

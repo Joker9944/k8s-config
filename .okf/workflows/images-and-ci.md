@@ -4,7 +4,7 @@ title: Images, CI and dependency updates
 description: How this repo's OCI images and its manifest artifact are built from Nix, published and signed, and how renovate is pointed at this repo's filename conventions.
 tags: [nix, oci, github-actions, renovate, cosign]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-11-23T18:00:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-08T00:30:00Z }
 ---
 
 # Images
@@ -28,7 +28,7 @@ Steps 3 and 4 run under `shell: nix develop .#ci --command bash {0}`, as do the 
 
 # pkgs/
 
-The one non-image derivation is **`sops-pre-commit`** — see [secrets and SOPS](/workflows/secrets-sops.md).
+The non-image derivations are the programs **`sops-pre-commit`** and **`secrets-apply`** — see [declared Secrets](/workflows/secrets.md) — and **`capability-graph`**, see [the capability graph](/architecture/capability-graph.md).
 
 # Other workflows
 

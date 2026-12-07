@@ -93,7 +93,7 @@ import (
 
 	// The volsync repositories this release backs up to. Declaring one is what
 	// ships its credential Secret, so the two cannot drift apart.
-	backups: [...{secretFile: string, secretName: string, secret: {...}, out: {...}, ...}] | *[]
+	backups: [...{secretName: string, secret: {...}, out: {...}, ...}] | *[]
 
 	values: {...}
 
@@ -300,7 +300,7 @@ _edges: {
 	// definition rejects the fields a derived one adds, so naming #Release here
 	// would make #AppRelease unusable in a bundle. The house constraints live in
 	// those definitions, and this is the only thing #Bundle reads.
-	releases: [...{out: fluxHelm.#HelmRelease, backups: [...{secretFile: string, secret: {...}, ...}], ...}]
+	releases: [...{out: fluxHelm.#HelmRelease, backups: [...{secret: {...}, ...}], ...}]
 
 	// The Traefik middleware set. A bundle with no ingress does not install it.
 	middlewares: bool | *true
@@ -317,27 +317,14 @@ _edges: {
 	before: [...] | *[] // emitted between the namespace and the releases
 	after: [...] | *[]  // emitted after the releases
 
-	// SOPS Secret manifests beyond the ones the backups bring in, module-relative.
-	// The render step copies them verbatim; ciphertext never passes through CUE.
-	// See /workflows/secrets-sops.md.
-	extraSecretFiles: [...string] | *[]
-
-	// Deduplicated through a struct, because a workload can hold its restic
-	// credential in the same file as its other secrets.
-	_secretFileSet: {
-		for f in extraSecretFiles {(f): true}
-		for r in releases for b in r.backups if b.secretFile != "" {(b.secretFile): true}
-	}
-	secretFiles: [for f, _ in _secretFileSet {f}]
-
-	// Declared Secrets, in the bundle's namespace. Backups whose credential is no
-	// longer in a SOPS file bring theirs in.
+	// Declared Secrets, in the bundle's namespace; each backup brings its
+	// credential in. See /workflows/secrets.md.
 	secrets: [...#Secret] | *[]
 
 	let secretNS = namespace
 	_secretSet: {
 		for s in secrets {("\(secretNS)/\(s.name)"): s & {namespace: secretNS}}
-		for r in releases for b in r.backups if b.secretFile == "" {
+		for r in releases for b in r.backups {
 			("\(secretNS)/\(b.secret.name)"): b.secret & {namespace: secretNS}
 		}
 	}
@@ -413,9 +400,6 @@ _edges: {
 #ConfigBundle: {
 	resources: [...]
 
-	// SOPS Secret manifests, module-relative, on the same terms as #Bundle's.
-	secretFiles: [...string] | *[]
-
 	// As #Bundle's, but with no namespace to supply: each Secret names its own.
 	secrets: [...#Secret & {namespace: string}] | *[]
 	secretsOut: secrets
@@ -452,7 +436,6 @@ _edges: {
 	// closed and would reject a #ConfigBundle outright.
 	bundles: [string]: {
 		out: [...]
-		secretFiles: [...string]
 		secretsOut: [...]
 		edges: [...string]
 		wait:    bool
@@ -462,12 +445,6 @@ _edges: {
 
 	rendered: {
 		for k, b in bundles {(k): yaml.MarshalStream(b.out)}
-	}
-
-	// The SOPS files the render copies verbatim beside the generated manifests.
-	// Ciphertext never passes through CUE evaluation; these are paths.
-	secretFiles: {
-		for k, b in bundles {(k): b.secretFiles}
 	}
 
 	// The 1Password vault every #Ref resolves in.
@@ -487,8 +464,8 @@ _edges: {
 
 	// The level-3 Kustomizations, one per bundle. They render into sync/ rather
 	// than the artifact root because kustomize-controller's generated
-	// kustomization walks subdirectories. At the root, the level-2 Kustomization would apply every workload a second time —
-	// and without decryption, which would push SOPS ciphertext into the cluster.
+	// kustomization walks subdirectories. At the root, the level-2 Kustomization
+	// would apply every workload a second time.
 	sync: [for k, b in bundles {
 		fluxKustomize.#Kustomization
 		apiVersion: "kustomize.toolkit.fluxcd.io/v1"
@@ -505,7 +482,6 @@ _edges: {
 			// source-root relative, not relative to the level-2 path above it
 			path: "./\(k)"
 			sourceRef: {kind: "OCIRepository", "name": name, namespace: "flux-system"}
-			decryption: {provider: "sops", secretRef: "name": "sops-age"}
 			// A bundle does not know its own name — bundles is keyed by it — so a
 			// provider that needs its own capability is filtered here rather than
 			// special-cased in the bundle.
