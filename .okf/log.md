@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-08
+
+- `#VolsyncRestic.repositoryPath` overrides the `<app>/<vol>` path; certs-config and kanidm-cluster leave SOPS, which leaves no Secret in it — [CUE layout](/architecture/cue-layout.md)
+
 ## 2026-12-07
 
 - servarr's per-app Secrets are derived from `_arrs` — [app-template pattern](/architecture/app-template-pattern.md)

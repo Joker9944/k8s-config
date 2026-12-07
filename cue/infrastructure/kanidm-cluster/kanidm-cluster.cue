@@ -9,7 +9,7 @@ import "github.com/joker9944/k8s-config/schema"
 bundle: schema.#ConfigBundle & {
 	needs: ["kanidm", "certificate", "ingress", "volsync"]
 	wait: true
-	secretFiles: [_backup.secretFile]
+	secrets: [_backup.secret & {namespace: ns}]
 	resources: [_cert, _transport, _kanidm, _pdb, _backupSource, _logs.out, _rules.out]
 }
 
@@ -123,10 +123,11 @@ _pdb: {
 // StatefulSet. Revisit kaniop's own backup (KanidmBackupSchedule) once it
 // leaves v1alpha1 and its restore reads kanidm 1.12 dumps.
 _backup: schema.#VolsyncRestic & {
-	app:        cluster, vol: "data", size: "500Mi"
-	"uid":      uid, "gid":   uid
-	pvc:        "\(cluster)-data-\(cluster)-default-0"
-	secretFile: "infrastructure/kanidm-cluster/secrets/restic.secret.yaml"
+	app:   cluster, vol: "data", size: "500Mi"
+	"uid": uid, "gid":   uid
+	pvc:   "\(cluster)-data-\(cluster)-default-0"
+	// where the existing repository lives; it does not follow <app>/<vol>
+	repositoryPath: "kanidm-cluster/data"
 }
 
 _backupSource: _backup.out["source-data"].manifest & {

@@ -171,6 +171,10 @@ import "strings"
 	// The vault item holding the repository password.
 	resticItem: string | *"restic-\(app)"
 
+	// The repository's path in the bucket. Moving it does not move the backups:
+	// volsync would start an empty repository at the new path.
+	repositoryPath: string | *"\(app)/\(vol)"
+
 	// The Secret `repository` resolves against; #Bundle collects it.
 	secretName: "\(app)-restic-\(vol)"
 
@@ -180,7 +184,7 @@ import "strings"
 			AWS_ACCESS_KEY_ID: {item: "s3-backup", field: "access key id"}
 			AWS_SECRET_ACCESS_KEY: {item: "s3-backup", field: "credential"}
 			RESTIC_PASSWORD: {item: resticItem, field: "password"}
-			RESTIC_REPOSITORY: ["s3:", {item: "s3-backup", field: "hostname"}, "/k8s-pvc-backup/\(app)/\(vol)"]
+			RESTIC_REPOSITORY: ["s3:", {item: "s3-backup", field: "hostname"}, "/k8s-pvc-backup/\(repositoryPath)"]
 		}
 	}
 

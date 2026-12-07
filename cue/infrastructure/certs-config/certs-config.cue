@@ -21,7 +21,11 @@ bundle: schema.#ConfigBundle & {
 	// wildcard sequentially against one TXT name. Observed around 20 minutes.
 	wait:    true
 	timeout: "40m"
-	secretFiles: ["infrastructure/certs-config/secrets/cloudflare.secret.yaml"]
+	secrets: [{
+		name:      "cloudflare-api-token"
+		namespace: "cert-manager"
+		stringData: token: {item: "cloudflare-cert-manager", field: "credential"}
+	}]
 	resources: list.Concat([
 		[_rootCert, _rootIssuer, _intermediateCert, _intermediateIssuer, _cloudflareIssuer],
 		_bundles,
