@@ -47,6 +47,7 @@ GitOps configuration for **nyx** — a four-node Kubernetes cluster reconciled b
 
 - [Adding an app](workflows/adding-an-app.md) - the end-to-end sequence, including what Flux cannot do for you.
 - [Development environment](workflows/dev-environment.md) - what the Nix flake provides.
+- [Declared Secrets](workflows/secrets.md) - a Secret declared in CUE without its values, and the script that resolves and applies it.
 - [Secrets and SOPS](workflows/secrets-sops.md) - how a filename decides its encryption rule.
 - [Formatting and cspell](workflows/formatting-and-cspell.md) - the pre-commit suite and the spellchecker's dictionaries.
 - [Commit conventions](workflows/commit-conventions.md) - the conventional-commit policy and what each scope covers.

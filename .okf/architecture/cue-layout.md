@@ -4,7 +4,7 @@ title: CUE layout
 description: How the CUE tree is organized — a package per workload, one collector package, and the language mechanics that force that shape.
 tags: [cue, layout, gitops]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-11-23T18:00:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-07T20:00:00Z }
 stale_after: 2027-03-06
 ---
 
@@ -88,7 +88,7 @@ The annotations come from `#IngressAnnotations`, which derives the middleware re
 
 `#AlloyPipeline` is the same shape for logs: it takes a workload's `.alloy` file and emits both the ConfigMap the alloy sidecar collects and the `logs.vonarx.online/pipeline` label the workload's pods have to carry, because a pipeline that claims pods no pod claims back is silently dead. See [observability](/platform/observability.md).
 
-`#VolsyncRestic` takes the SOPS manifest holding its credential Secret as an input — `<workload>/secrets/restic.secret.yaml`, which carries restic credentials and nothing else — so a [backup](/platform/backup-and-restore.md) and the credential it cannot run without are declared together. It exposes the `<app>-restic-<vol>` name that manifest and the `ReplicationSource` have to agree on. `#Bundle.secretFiles` is derived from it — the backups' files plus `extraSecretFiles`, deduplicated through a struct, because a workload usually keeps its restic credential in the same file as its other Secrets. CUE holds the path and never the ciphertext, so it can force the credential to be _named_ and its file shipped, but nothing confirms the file contains it.
+`#VolsyncRestic` declares its credential Secret itself, as a [declared Secret](/workflows/secrets.md) built from the `s3-backup` item, its `resticItem` and the `<app>/<vol>` path, so a [backup](/platform/backup-and-restore.md) and the credential it cannot run without are declared together. A repository still on SOPS sets `secretFile` to `<workload>/secrets/restic.secret.yaml` instead. It exposes the `<app>-restic-<vol>` name the Secret and the `ReplicationSource` have to agree on. `#Bundle.secretFiles` is derived from the backups still on a file plus `extraSecretFiles`, deduplicated through a struct, because a workload usually keeps its restic credential in the same file as its other Secrets. CUE holds the path and never the ciphertext, so it can force the credential to be _named_ and its file shipped, but nothing confirms the file contains it.
 
 **No release takes its values from a Secret.** `spec.valuesFrom` merges the payload into the release, so the material stops being a Secret the moment the chart renders — loki's S3 credentials landed in a plain `ConfigMap` that way. Every workload uses its chart's own mechanism instead: `secretKeyRef` and `envFrom` where the chart offers them, and for loki `-config.expand-env=true` with the credentials injected per component. `#Release` carries no field for the old shape, so a bundle cannot reintroduce it.
 

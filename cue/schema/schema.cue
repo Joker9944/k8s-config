@@ -105,6 +105,51 @@ import "strings"
 	annotations: "tailscale.com/proxy-group": #TailnetProxyGroup
 }
 
+// -------------------------------------------------------------------- secrets
+// A Secret's shape and the source of every value, never the value itself.
+// secrets-apply resolves and applies them; Flux never sees one. See
+// /workflows/secrets.md.
+
+// A field of an item in the 1Password vault #Manifests names.
+#Ref: {item: string, field: string}
+
+// A plain string is a literal.
+#Part: string | #Ref
+
+#Secret: {
+	name: string
+	// #Bundle supplies its own; a #ConfigBundle's Secrets name theirs.
+	namespace?: string
+	annotations: [string]: string
+
+	// A list of parts is joined in order.
+	stringData: [string]: #Part | [...#Part]
+
+	// Supplied by #Manifests.
+	_vault: string
+
+	// What secrets-apply reads: every value normalized to a list of tagged parts.
+	_export: {
+		"name":        name
+		"namespace":   namespace
+		"annotations": annotations
+		_parts: {
+			for k, v in stringData {
+				if (v & [...]) != _|_ {(k): v}
+				if (v & [...]) == _|_ {(k): [v]}
+			}
+		}
+		"stringData": {
+			for k, ps in _parts {
+				(k): [for p in ps {
+					if (p & string) != _|_ {lit: p}
+					if (p & #Ref) != _|_ {ref: "op://\(_vault)/\(p.item)/\(p.field)"}
+				}]
+			}
+		}
+	}
+}
+
 // -------------------------------------------------------------------- volsync
 // Replaces ~45 lines of copy-pasted rawResources per backed-up volume.
 
@@ -115,12 +160,25 @@ import "strings"
 	// gotify's data volume is ReadWriteMany; every other backed-up volume is RWO.
 	accessMode: string | *"ReadWriteOnce"
 
-	// The SOPS manifest holding this repository's credential Secret. Required:
-	// volsync cannot back up without it, and nothing notices until a run fails.
-	secretFile: string
+	// The SOPS manifest still holding this repository's credential Secret. Empty
+	// once the credential is declared by `secret` instead.
+	secretFile: string | *""
+
+	// The vault item holding the repository password.
+	resticItem: string | *"restic"
 
 	// The Secret `repository` resolves against; #Bundle collects it.
 	secretName: "\(app)-restic-\(vol)"
+
+	secret: #Secret & {
+		name: secretName
+		stringData: {
+			AWS_ACCESS_KEY_ID: {item: "s3-backup", field: "username"}
+			AWS_SECRET_ACCESS_KEY: {item: "s3-backup", field: "credential"}
+			RESTIC_PASSWORD: {item: resticItem, field: "password"}
+			RESTIC_REPOSITORY: ["s3:", {item: "s3-backup", field: "hostname"}, "/k8s-pvc-backup/\(app)/\(vol)"]
+		}
+	}
 
 	// app-template's claim name; an operator-owned StatefulSet names its own.
 	pvc: string | *"\(app)-\(vol)"

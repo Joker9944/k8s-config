@@ -93,7 +93,7 @@ import (
 
 	// The volsync repositories this release backs up to. Declaring one is what
 	// ships its credential Secret, so the two cannot drift apart.
-	backups: [...{secretFile: string, secretName: string, out: {...}, ...}] | *[]
+	backups: [...{secretFile: string, secretName: string, secret: {...}, out: {...}, ...}] | *[]
 
 	values: {...}
 
@@ -300,7 +300,7 @@ _edges: {
 	// definition rejects the fields a derived one adds, so naming #Release here
 	// would make #AppRelease unusable in a bundle. The house constraints live in
 	// those definitions, and this is the only thing #Bundle reads.
-	releases: [...{out: fluxHelm.#HelmRelease, backups: [...{secretFile: string, ...}], ...}]
+	releases: [...{out: fluxHelm.#HelmRelease, backups: [...{secretFile: string, secret: {...}, ...}], ...}]
 
 	// The Traefik middleware set. A bundle with no ingress does not install it.
 	middlewares: bool | *true
@@ -326,9 +326,22 @@ _edges: {
 	// credential in the same file as its other secrets.
 	_secretFileSet: {
 		for f in extraSecretFiles {(f): true}
-		for r in releases for b in r.backups {(b.secretFile): true}
+		for r in releases for b in r.backups if b.secretFile != "" {(b.secretFile): true}
 	}
 	secretFiles: [for f, _ in _secretFileSet {f}]
+
+	// Declared Secrets, in the bundle's namespace. Backups whose credential is no
+	// longer in a SOPS file bring theirs in.
+	secrets: [...#Secret] | *[]
+
+	let secretNS = namespace
+	_secretSet: {
+		for s in secrets {("\(secretNS)/\(s.name)"): s & {namespace: secretNS}}
+		for r in releases for b in r.backups if b.secretFile == "" {
+			("\(secretNS)/\(b.secret.name)"): b.secret & {namespace: secretNS}
+		}
+	}
+	secretsOut: [for _, s in _secretSet {s}]
 
 	// Capabilities this bundle needs that its own fields cannot imply, which in
 	// practice means the resource is emitted by a chart: CUE sees the HelmRelease,
@@ -403,6 +416,10 @@ _edges: {
 	// SOPS Secret manifests, module-relative, on the same terms as #Bundle's.
 	secretFiles: [...string] | *[]
 
+	// As #Bundle's, but with no namespace to supply: each Secret names its own.
+	secrets: [...#Secret & {namespace: string}] | *[]
+	secretsOut: secrets
+
 	// As #Bundle's, with nothing to infer from: a config bundle has no releases,
 	// no middleware set and no namespace certificate.
 	needs: [...#Capability] | *[]
@@ -436,6 +453,7 @@ _edges: {
 	bundles: [string]: {
 		out: [...]
 		secretFiles: [...string]
+		secretsOut: [...]
 		edges: [...string]
 		wait:    bool
 		timeout: string
@@ -450,6 +468,21 @@ _edges: {
 	// Ciphertext never passes through CUE evaluation; these are paths.
 	secretFiles: {
 		for k, b in bundles {(k): b.secretFiles}
+	}
+
+	// The 1Password vault every #Ref resolves in.
+	vault: string
+
+	// What secrets-apply reads; never part of the artifact. Keyed before listing,
+	// so one Secret declared by two bundles is a conflict rather than a race.
+	_secretSet: {
+		for _, b in bundles for s in b.secretsOut {
+			("\(s.namespace)/\(s.name)"): (s & {_vault: vault})._export
+		}
+	}
+	secrets: {
+		"vault": vault
+		"secrets": [for _, s in _secretSet {s}]
 	}
 
 	// The level-3 Kustomizations, one per bundle. They render into sync/ rather

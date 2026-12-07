@@ -4,7 +4,7 @@ title: Adding an app
 description: The end-to-end sequence for introducing a new workload, including the steps Flux cannot do for you.
 tags: [playbook, onboarding]
 status: stable
-generated: { by: claude-code/opus-5-5, at: 2026-12-06T12:00:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-07T20:00:00Z }
 ---
 
 Read [the app-template pattern](/architecture/app-template-pattern.md) first; this is the ordering, not the content.
@@ -15,7 +15,7 @@ Create `cue/<tree>/<name>/<name>.cue` with `package <name>`, a `#Bundle` and one
 
 # 2. Secrets
 
-One shape: a `Secret` manifest under `secrets/`, `data`/`stringData` encrypted. Name it for what it holds — `restic.secret.yaml` carries the volsync credential and nothing else, `<name>.secret.yaml` the rest. List it in `extraSecretFiles`; the backup brings its own in. Encrypt with `sops encrypt --in-place` **at the final repo path**, or the creation rule will not match. See [secrets and SOPS](/workflows/secrets-sops.md).
+Declare each Secret in the bundle's `secrets`: its keys and where every value comes from — a field in the `nyx` vault or a literal — never the value itself. Create the vault item first. Run `secrets-apply` once the namespace exists; the backup declares its own credential. See [declared Secrets](/workflows/secrets.md).
 
 # 3. Ingress
 
@@ -25,7 +25,7 @@ Signing in through kanidm means `#KanidmGroup` and `#KanidmOAuth2Client` in the 
 
 # 4. Backup
 
-If the app has a PVC worth keeping, add a `#VolsyncRestic` with its `secretFile`, put it in the release's `backups`, and give the volume a `dataSourceRef`. `dataSourceRef` is immutable, so a volume that ships without one can never gain it. If it needs Postgres, add a role to an existing CNPG cluster rather than a new one. See [backup and restore](/platform/backup-and-restore.md).
+If the app has a PVC worth keeping, add a `#VolsyncRestic` with its `resticItem`, put it in the release's `backups`, and give the volume a `dataSourceRef`. `dataSourceRef` is immutable, so a volume that ships without one can never gain it. If it needs Postgres, add a role to an existing CNPG cluster rather than a new one. See [backup and restore](/platform/backup-and-restore.md).
 
 # 5. Register the bundle
 

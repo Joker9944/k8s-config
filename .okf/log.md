@@ -2,6 +2,7 @@
 
 ## 2026-12-07
 
+- Secrets can be declared in CUE and applied by `secrets-apply`; `#VolsyncRestic` declares its own credential unless `secretFile` is set — [declared Secrets](/workflows/secrets.md), [CUE layout](/architecture/cue-layout.md), [adding an app](/workflows/adding-an-app.md)
 - gotify reads its database connection from the CNPG-generated `gotify-cnpg-app` — [backup and restore](/platform/backup-and-restore.md)
 
 ## 2026-12-06

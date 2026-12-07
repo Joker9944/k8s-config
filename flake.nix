@@ -22,6 +22,8 @@
       let
         pkgs = import nixpkgs { inherit system; };
 
+        secrets-apply = pkgs.callPackage ./pkgs/secrets-apply { };
+
         envParts = [
           {
             package = pkgs.kubectl;
@@ -59,6 +61,9 @@
             package = pkgs.cue;
           }
           {
+            package = secrets-apply;
+          }
+          {
             package = pkgs.age;
           }
           {
@@ -89,6 +94,7 @@
           # programs
           sops-pre-commit = pkgs.callPackage ./pkgs/sops-pre-commit.nix { flake = self; };
           capability-graph = pkgs.callPackage ./pkgs/capability-graph.nix { };
+          inherit secrets-apply;
 
           # cue render
           cue-render-nyx-manifests = cueRender.nyxManifests;

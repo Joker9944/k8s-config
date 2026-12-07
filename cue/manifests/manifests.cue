@@ -81,5 +81,6 @@ apps: {
 
 manifests: schema.#Manifests & {
 	name:    "nyx-manifests"
+	vault:   "nyx"
 	bundles: infrastructure & apps
 }
