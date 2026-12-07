@@ -110,8 +110,12 @@ import "strings"
 // secrets-apply resolves and applies them; Flux never sees one. See
 // /workflows/secrets.md.
 
-// A field of an item in the 1Password vault #Manifests names.
-#Ref: {item: string, field: string}
+// A field of an item in the 1Password vault #Manifests names. The item title
+// becomes the name part of an annotation key, so it has to be a valid one.
+#Ref: {
+	item:  =~"^[A-Za-z0-9]([A-Za-z0-9._-]{0,61}[A-Za-z0-9])?$"
+	field: string
+}
 
 // A plain string is a literal.
 #Part: string | #Ref

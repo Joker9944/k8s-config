@@ -11,7 +11,13 @@ bundle: schema.#Bundle & {
 	needs: ["object-storage"]
 	wait:        true
 	middlewares: false
-	extraSecretFiles: ["infrastructure/loki/secrets/loki.secret.yaml"]
+	secrets: [{
+		name: "loki-s3"
+		stringData: {
+			AWS_ACCESS_KEY_ID: {item: "garage-loki", field: "access key id"}
+			AWS_SECRET_ACCESS_KEY: {item: "garage-loki", field: "credential"}
+		}
+	}]
 	repositories: [_grafana]
 	before: [_dashboards.out, _rules.out]
 	releases: [_loki]

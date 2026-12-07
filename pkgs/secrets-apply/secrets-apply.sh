@@ -1,7 +1,8 @@
 # shellcheck shell=bash
 
 # Each distinct ref becomes OP_<n>: the name its value arrives under in the
-# environment of `op run`.
+# environment of `op run`. Every item a Secret reads from is annotated with
+# when it was last edited in 1Password.
 # shellcheck disable=SC2016 # a jq program, single-quoted on purpose
 plan_program='
 	[.secrets[$todo[]]] as $secrets
@@ -9,6 +10,9 @@ plan_program='
 	| {
 		refs: [$refs | to_entries[] | {var: "OP_\(.key)", ref: .value}],
 		secrets: [$secrets[]
+			| .annotations += ([.stringData[][] | .ref // empty | split("/")[3]] | unique
+				| map({key: "secrets-apply.vonarx.online/\(.)", value: ($updated[.] // error("\(.) is not in the vault"))})
+				| from_entries)
 			| .stringData |= map_values(map(
 				if has("ref") then {var: "OP_\(.ref as $r | $refs | index($r))"} else . end
 			))]
@@ -21,7 +25,10 @@ manifest_program='
 		apiVersion: "v1",
 		kind: "Secret",
 		type: "Opaque",
-		metadata: ({name, namespace} + if (.annotations | length) > 0 then {annotations} else {} end),
+		metadata: (
+			{name, namespace, labels: {"app.kubernetes.io/managed-by": "secrets-apply"}}
+			+ if (.annotations | length) > 0 then {annotations} else {} end
+		),
 		stringData: (.stringData | map_values(map(
 			if has("lit") then .lit
 			else ($ENV[.var] // "") as $v
@@ -86,7 +93,12 @@ while IFS=$'\t' read -r i ns name; do
 	todo=$(jq -c --argjson i "$i" '. + [$i]' <<<"$todo")
 done < <(jq -r '.secrets | to_entries[] | [.key, .value.namespace, .value.name] | @tsv' <<<"$spec")
 
-plan=$(jq -c --argjson todo "$todo" "$plan_program" <<<"$spec")
+updated='{}'
+if jq -e '[.secrets[].stringData[][] | .ref // empty] | length > 0' <<<"$spec" >/dev/null; then
+	updated=$(op item list --vault "$(jq -r .vault <<<"$spec")" --format json | jq -c 'map({(.title): .updated_at}) | add // {}')
+fi
+
+plan=$(jq -c --argjson todo "$todo" --argjson updated "$updated" "$plan_program" <<<"$spec")
 
 envfile=$(mktemp)
 trap 'rm -f "$envfile"' EXIT

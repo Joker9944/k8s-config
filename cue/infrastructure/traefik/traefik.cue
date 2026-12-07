@@ -10,7 +10,16 @@ bundle: schema.#Bundle & {
 	namespace: "traefik-system"
 	wait:      true
 	needs: ["ingress-certificate", "redis", "monitoring"]
-	extraSecretFiles: ["infrastructure/traefik/secrets/traefik.secret.yaml"]
+	secrets: [{
+		name: "traefik-oidc-redis"
+		// the oidc middleware in servarr reads it from its own namespace
+		annotations: {
+			"reflector.v1.k8s.emberstack.com/reflection-allowed":         "true"
+			"reflector.v1.k8s.emberstack.com/reflection-auto-enabled":    "true"
+			"reflector.v1.k8s.emberstack.com/reflection-auto-namespaces": "servarr"
+		}
+		stringData: password: {item: "traefik-oidc-redis", field: "password"}
+	}]
 
 	// The ingress controller's own namespace serves nothing, so it installs no
 	// middlewares; every other namespace gets its own set.

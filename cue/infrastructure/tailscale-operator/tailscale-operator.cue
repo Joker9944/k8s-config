@@ -4,7 +4,13 @@ import "github.com/joker9944/k8s-config/schema"
 
 bundle: schema.#Bundle & {
 	namespace: "tailscale"
-	extraSecretFiles: ["infrastructure/tailscale-operator/secrets/tailscale-oauth.secret.yaml"]
+	secrets: [{
+		name: "tailscale-operator-oauth"
+		stringData: {
+			client_id: {item: "tailscale-operator", field: "username"}
+			client_secret: {item: "tailscale-operator", field: "credential"}
+		}
+	}]
 	wait:        true
 	middlewares: false
 	repositories: [

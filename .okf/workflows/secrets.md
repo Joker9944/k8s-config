@@ -5,7 +5,7 @@ description: How a Secret is declared in CUE without its values, and how secrets
 tags: [secrets, 1password, cue, kubectl]
 resource: pkgs/secrets-apply/secrets-apply.sh
 status: stable
-generated: { by: claude-code/opus-5-5, at: 2026-12-07T21:30:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-07T23:00:00Z }
 ---
 
 # Declaring
@@ -30,6 +30,7 @@ A bundle lists its Secrets in `secrets` and supplies its namespace; a `#ConfigBu
 - Every Secret is applied on every run with server-side apply and `--force-conflicts`, so no `last-applied-configuration` annotation keeps a plaintext copy, and fields Flux once owned are taken over.
 - A Secret whose namespace does not exist yet is skipped. On a fresh cluster, run it again once Flux has created the namespaces; pods crash-loop until then.
 - Nothing prunes: a Secret dropped from CUE is deleted by hand.
+- Every Secret carries `app.kubernetes.io/managed-by: secrets-apply`, and per vault item it reads an annotation `secrets-apply.vonarx.online/<item>` holding the item's last edit in 1Password, so which revision is live is visible without comparing values. One `op item list` per run supplies them; an item title therefore has to be a valid annotation name, which `#Ref` enforces. Any edit to the item bumps it, not only the fields the Secret uses; `--check` stays the exact comparison.
 
 References are resolved in one `op run`, so values reach `jq` through the environment and are never written to a file or passed in argv. `op` is not in the package: the desktop-app integration only accepts the setgid wrapper NixOS installs (`/run/wrappers/bin/op`), and a store binary fails to connect.
 
@@ -39,7 +40,12 @@ Put the new value in the vault and run `secrets-apply`. Consumers that read the 
 
 # Moving a Secret off SOPS
 
-`secrets-apply --check` must report it `same`. Then `kubectl annotate secret <name> kustomize.toolkit.fluxcd.io/prune=disabled --field-manager=secrets-apply`, commit the declaration with the SOPS document removed, let Flux reconcile, run `secrets-apply`. The annotation keeps Flux from pruning the Secret it no longer ships, so it never disappears.
+`secrets-apply --check` must report it `same`. Then `kubectl annotate secret <name> kustomize.toolkit.fluxcd.io/prune=disabled --field-manager=secrets-apply`, commit the declaration with the SOPS document removed, let Flux reconcile, run `secrets-apply`. The annotation keeps Flux from pruning the Secret it no longer ships, so it never disappears. Finally drop what Flux leaves behind — it does not remove its own labels when it stops tracking an object, and `secrets-apply` only owns what it sends:
+
+```
+kubectl -n <ns> label secret <name> kustomize.toolkit.fluxcd.io/name- kustomize.toolkit.fluxcd.io/namespace-
+kubectl -n <ns> annotate secret <name> kustomize.toolkit.fluxcd.io/prune-
+```
 
 **The field manager is load-bearing.** On every apply kustomize-controller takes over fields owned by any `Update` manager whose name starts with `kubectl`, so a plain `kubectl annotate` (manager `kubectl-annotate`) loses the annotation at the next reconcile of the old revision, and garbage collection then deletes the Secret.
 
