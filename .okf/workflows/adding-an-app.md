@@ -25,7 +25,7 @@ Signing in through kanidm means `#KanidmGroup` and `#KanidmOAuth2Client` in the 
 
 # 4. Backup
 
-If the app has a PVC worth keeping, add a `#VolsyncRestic` with its `resticItem`, put it in the release's `backups`, and give the volume a `dataSourceRef`. `dataSourceRef` is immutable, so a volume that ships without one can never gain it. If it needs Postgres, add a role to an existing CNPG cluster rather than a new one. See [backup and restore](/platform/backup-and-restore.md).
+If the app has a PVC worth keeping, create the vault item `restic-<app>` holding its repository password, add a `#VolsyncRestic`, put it in the release's `backups`, and give the volume a `dataSourceRef`. `dataSourceRef` is immutable, so a volume that ships without one can never gain it. If it needs Postgres, add a role to an existing CNPG cluster rather than a new one. See [backup and restore](/platform/backup-and-restore.md).
 
 # 5. Register the bundle
 

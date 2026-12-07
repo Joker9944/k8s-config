@@ -43,16 +43,13 @@ _audiobookshelf: schema.#AppRelease & {
 		enabled: true
 	}
 
-	let secretFile = "apps/audiobookshelf/secrets/restic.secret.yaml"
 	_backupConfig: schema.#VolsyncRestic & {
-		app:          name, vol:  "config", size: configSize
-		"uid":        uid, "gid": gid
-		"secretFile": secretFile
+		app:   name, vol:  "config", size: configSize
+		"uid": uid, "gid": gid
 	}
 	_backupMetadata: schema.#VolsyncRestic & {
-		app:          name, vol:  "metadata", size: metadataSize
-		"uid":        uid, "gid": gid
-		"secretFile": secretFile
+		app:   name, vol:  "metadata", size: metadataSize
+		"uid": uid, "gid": gid
 	}
 	backups: [_backupConfig, _backupMetadata]
 

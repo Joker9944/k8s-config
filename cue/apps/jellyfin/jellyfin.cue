@@ -44,9 +44,8 @@ _jellyfin: schema.#AppRelease & {
 	}
 
 	_backup: schema.#VolsyncRestic & {
-		app:        name, vol:  "config", size: configSize
-		"uid":      uid, "gid": gid
-		secretFile: "apps/jellyfin/secrets/restic.secret.yaml"
+		app:   name, vol:  "config", size: configSize
+		"uid": uid, "gid": gid
 	}
 	backups: [_backup]
 

@@ -36,9 +36,8 @@ _jellyseerr: schema.#AppRelease & {
 	let partOf = "servarr"
 
 	_backup: schema.#VolsyncRestic & {
-		app:        name, vol:  "config", size: configSize
-		"uid":      uid, "gid": gid
-		secretFile: "apps/jellyseerr/secrets/restic.secret.yaml"
+		app:   name, vol:  "config", size: configSize
+		"uid": uid, "gid": gid
 	}
 	backups: [_backup]
 
