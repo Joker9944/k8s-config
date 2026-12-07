@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-07
+
+- gotify reads its database connection from the CNPG-generated `gotify-cnpg-app` — [backup and restore](/platform/backup-and-restore.md)
+
 ## 2026-12-06
 
 - opencloud provisions its groups, OAuth2 client and LDAP service account through kaniop; no `kanidm-oidc.txt` remains — [identity — kanidm](/platform/identity-kanidm.md), [IDM layout](/platform/kanidm-idm-layout.md), [app-template pattern](/architecture/app-template-pattern.md), [adding an app](/workflows/adding-an-app.md), [capability graph](/architecture/capability-graph.md)
