@@ -4,7 +4,11 @@ title: Backup and restore
 description: The two independent backup systems — volsync/restic for PVCs and CNPG/barman-cloud for Postgres — and the manual steps each restore requires.
 tags: [volsync, restic, cnpg, barman, backup, disaster-recovery]
 status: stable
+<<<<<<< Updated upstream
 generated: { by: claude-code/opus-5, at: 2026-12-10T10:30:00Z }
+=======
+generated: { by: claude-code/opus-5-5, at: 2026-12-09T10:00:00Z }
+>>>>>>> Stashed changes
 ---
 
 Both systems push off-cluster to third-party S3. Nothing is backed up into [Garage](/platform/storage.md).
