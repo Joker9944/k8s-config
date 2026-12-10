@@ -13,7 +13,7 @@ Images under `images/` are `dockerTools.buildLayeredImage` derivations, not Dock
 
 The derivation's `tag` attribute is the **version of record**. The workflow reads `name:tag` back out of the built tarball's `manifest.json` rather than being told separately, so bumping an image means bumping its `tag`. It is the image's own version and nothing checks it against the contents: an image wrapping a versioned upstream payload drifts from it silently as nixpkgs moves, which is one reason to prefer a vendor's image where one exists.
 
-Published: `base`, `jinja-cli`, `postgresql-client`. `base` is mostly layered on, but headlamp's plugin init container runs it directly.
+Published: `base`, `jinja-cli`, `postgresql-client`. `base` is mostly layered on, but init containers that only run a script use it directly, pinned once as `#BaseImage`.
 
 # Publishing
 

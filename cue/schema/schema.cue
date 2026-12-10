@@ -44,6 +44,12 @@ import "strings"
 	}
 }
 
+// images/base.nix, for containers that only run a script.
+#BaseImage: {
+	repository: "ghcr.io/joker9944/base"
+	tag:        "1.1.0@sha256:43992cac9b40dd3384a85175fe219421a53cd31bbe2d07c2891a445cd24562f9"
+}
+
 #PinnedImage: {
 	image: {
 		repository: string
