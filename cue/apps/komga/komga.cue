@@ -37,8 +37,9 @@ _komga: schema.#AppRelease & {
 	let configSize = "1Gi"
 
 	_backup: schema.#VolsyncRestic & {
-		app:   name, vol:  "config", size: configSize
-		"uid": uid, "gid": gid
+		app:        name, vol:  "config", size: configSize
+		"uid":      uid, "gid": gid
+		copyMethod: "Snapshot"
 	}
 	backups: [_backup]
 

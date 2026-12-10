@@ -175,6 +175,8 @@ import "strings"
 	// restic's cache grows with file count, not data size.
 	cacheCapacity: string | *"1Gi"
 
+	copyMethod: *"Clone" | "Snapshot"
+
 	// The vault item holding the repository password.
 	resticItem: string | *"restic-\(app)"
 
@@ -237,7 +239,10 @@ import "strings"
 						repository:        secretName
 						pruneIntervalDays: 7
 						retain: {daily: 7, weekly: 4}
-						copyMethod:            "Clone"
+						"copyMethod": copyMethod
+						if copyMethod == "Snapshot" {
+							volumeSnapshotClassName: "longhorn"
+						}
 						storageClassName:      "longhorn-local-lax"
 						cacheStorageClassName: "longhorn"
 						"cacheCapacity":       cacheCapacity
