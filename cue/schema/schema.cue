@@ -164,6 +164,9 @@ import "strings"
 	// gotify's data volume is ReadWriteMany; every other backed-up volume is RWO.
 	accessMode: string | *"ReadWriteOnce"
 
+	// restic's cache grows with file count, not data size.
+	cacheCapacity: string | *"1Gi"
+
 	// The vault item holding the repository password.
 	resticItem: string | *"restic-\(app)"
 
@@ -229,6 +232,7 @@ import "strings"
 						copyMethod:            "Clone"
 						storageClassName:      "longhorn-local-lax"
 						cacheStorageClassName: "longhorn"
+						"cacheCapacity":       cacheCapacity
 						moverSecurityContext:  _mover
 						moverPodLabels:        _moverLabels
 					}

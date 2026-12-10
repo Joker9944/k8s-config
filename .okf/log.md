@@ -1,5 +1,10 @@
 # Update Log
 
+## 2026-12-10
+
+- `#VolsyncRestic.cacheCapacity` sizes the restic cache; jellyfin raises it to 4Gi — [backup and restore](/platform/backup-and-restore.md)
+- A stale restic lock is cleared through `spec.restic.unlock` — [backup and restore](/platform/backup-and-restore.md)
+
 ## 2026-12-08
 
 - SOPS is gone: no `.sops.yaml`, no `decryption` on level 3, no `sops-age` in bootstrap, no `secretFiles` plumbing; its guardrail moved to declared Secrets — [declared Secrets](/workflows/secrets.md), [Flux topology](/architecture/flux-topology.md), [CUE layout](/architecture/cue-layout.md), [dev environment](/workflows/dev-environment.md), [formatting and cspell](/workflows/formatting-and-cspell.md)

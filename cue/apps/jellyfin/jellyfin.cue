@@ -44,8 +44,9 @@ _jellyfin: schema.#AppRelease & {
 	}
 
 	_backup: schema.#VolsyncRestic & {
-		app:   name, vol:  "config", size: configSize
-		"uid": uid, "gid": gid
+		app:           name, vol:  "config", size: configSize
+		"uid":         uid, "gid": gid
+		cacheCapacity: "4Gi"
 	}
 	backups: [_backup]
 

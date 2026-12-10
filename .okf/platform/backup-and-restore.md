@@ -4,7 +4,7 @@ title: Backup and restore
 description: The two independent backup systems — volsync/restic for PVCs and CNPG/barman-cloud for Postgres — and the manual steps each restore requires.
 tags: [volsync, restic, cnpg, barman, backup, disaster-recovery]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-12-07T19:00:00Z }
+generated: { by: claude-code/opus-5, at: 2026-12-10T10:30:00Z }
 ---
 
 Both systems push off-cluster to third-party S3. Nothing is backed up into [Garage](/platform/storage.md).
@@ -13,14 +13,15 @@ Both systems push off-cluster to third-party S3. Nothing is backed up into [Gara
 
 A backed-up app declares a `#VolsyncRestic`, which emits two objects into the release's `rawResources` under the names `source-<volume>` / `dest-<volume>`:
 
-|               | `source-<vol>`                             | `dest-<vol>`             |
-| ------------- | ------------------------------------------ | ------------------------ |
-| Kind          | `ReplicationSource`                        | `ReplicationDestination` |
-| `enabled`     | `true`                                     | **`false`**              |
-| Trigger       | `schedule: "@daily"`                       | `manual: restore-once`   |
-| `copyMethod`  | `Clone`                                    | `Snapshot`               |
-| Storage class | `longhorn-local-lax` (cache on `longhorn`) | `longhorn`               |
-| Retention     | 7 daily / 4 weekly, prune every 7d         | —                        |
+|               | `source-<vol>`                                | `dest-<vol>`             |
+| ------------- | --------------------------------------------- | ------------------------ |
+| Kind          | `ReplicationSource`                           | `ReplicationDestination` |
+| `enabled`     | `true`                                        | **`false`**              |
+| Trigger       | `schedule: "@daily"`                          | `manual: restore-once`   |
+| `copyMethod`  | `Clone`                                       | `Snapshot`               |
+| Storage class | `longhorn-local-lax` (cache on `longhorn`)    | `longhorn`               |
+| Retention     | 7 daily / 4 weekly, prune every 7d            | —                        |
+| Cache         | `cacheCapacity`, 1Gi unless the app raises it | —                        |
 
 The PVC references the destination through `dataSourceRef`, and the mover runs under the app's own uid/gid so restored files keep their ownership.
 
@@ -59,6 +60,8 @@ Postgres images come from upstream: `cue/infrastructure/cnpg-config` syncs the `
 
 # Traps
 
+- restic's cache grows with the file count, not the data size. A volume of many small files outgrows the 1Gi default, and the mover then fails with `no space left on device` under `/cache` — jellyfin's metadata did. volsync re-applies `cacheCapacity` to the existing cache claim, so raising it expands the volume in place.
+- A mover that dies mid-run can leave its restic lock behind. Later runs then save their snapshot and fail in `forget` on `repository is already locked`. Setting `spec.restic.unlock` on the `ReplicationSource` to a new value makes the next run `restic unlock` first, which removes locks older than 30 minutes; a live patch is enough, since nothing reverts it before it has run.
 - The `ObjectStore` sets `AWS_REQUEST_CHECKSUM_CALCULATION` and `AWS_RESPONSE_CHECKSUM_VALIDATION` to `when_required` in `instanceSidecarConfiguration`. This is a compatibility workaround for non-AWS S3 ([plugin-barman-cloud#541](https://github.com/cloudnative-pg/plugin-barman-cloud/issues/541)); removing it breaks Storj.
 - A `ScheduledBackup` can fail for months while the `Cluster` stays `Ready`: base backups and WAL archiving fail independently, and only the archive's own base-backup list shows which stopped. Abandoned generation prefixes are never pruned either, because nothing archives to them any more.
 - Mover scheduling is placed by `moverAffinity` and — since chart 0.17.0 — `moverTolerations` on the `ReplicationSource`; the chart's own `tolerations` reach only the operator Deployment. `#VolsyncRestic` declares neither, so a mover still cannot land on a `NoSchedule` node. That bounds jellyfin, whose volume lives on the reserved [`mother`](/platform/cluster-nyx.md), and is now a gap in the schema rather than in the API.
