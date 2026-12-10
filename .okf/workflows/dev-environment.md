@@ -5,7 +5,7 @@ description: What the Nix flake provides — the envParts list that drives both 
 tags: [nix, flake, dev-shell, tooling]
 resource: flake.nix
 status: stable
-generated: { by: claude-code/opus-5-5, at: 2026-12-08T00:30:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-09T10:00:00Z }
 ---
 
 # The dev shell
@@ -14,15 +14,17 @@ generated: { by: claude-code/opus-5-5, at: 2026-12-08T00:30:00Z }
 
 Tools are declared **once** in the `envParts` list — a package plus an optional `shellHook` — and that one list is consumed twice: `devShells.k8s` takes the packages and concatenates the hooks, while `apps` maps each entry to `nix run .#<mainProgram>`. Adding a tool means adding one attrset.
 
-| Package           | Hook                                                                      |
-| ----------------- | ------------------------------------------------------------------------- |
-| `kubectl`         | bash completion; `garage` alias running the CLI inside the `garage-0` pod |
-| `fluxcd`          | bash completion                                                           |
-| `kubernetes-helm` | bash completion                                                           |
-| `secrets-apply`   | — see [declared Secrets](/workflows/secrets.md)                           |
-| `cue`             | —                                                                         |
-| `grafana-alloy`   | —                                                                         |
-| `mcp-grafana`     | reads a gitignored `.env` when one exists                                 |
+| Package           | Hook                                                        |
+| ----------------- | ----------------------------------------------------------- |
+| `kubectl`         | bash completion                                             |
+| `fluxcd`          | bash completion                                             |
+| `kubernetes-helm` | bash completion                                             |
+| `secrets-apply`   | — see [declared Secrets](/workflows/secrets.md)             |
+| `garage`          | — runs the Garage CLI inside the `garage-0` pod             |
+| `restic-nyx`      | — see [backup and restore](/platform/backup-and-restore.md) |
+| `cue`             | —                                                           |
+| `grafana-alloy`   | —                                                           |
+| `mcp-grafana`     | reads a gitignored `.env` when one exists                   |
 
 `.env` is the one file the shell reads that git does not track: it holds the Grafana credential the MCP server in `.mcp.json` expands, and nothing else consumes it.
 

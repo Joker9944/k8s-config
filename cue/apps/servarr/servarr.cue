@@ -526,6 +526,8 @@ bundle: schema.#Bundle & {
 		],
 		[for role in ["servarr", for a in _arrs {a.name}] {
 			name: "\(role)-cnpg-user"
+			// CNPG ignores changes to a Secret it does not own unless it carries this.
+			labels: "cnpg.io/reload": "true"
 			stringData: {
 				username: role
 				password: {item: "servarr-cnpg-\(role)", field: "password"}

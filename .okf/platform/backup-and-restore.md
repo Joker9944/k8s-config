@@ -4,7 +4,11 @@ title: Backup and restore
 description: The two independent backup systems — volsync/restic for PVCs and CNPG/barman-cloud for Postgres — and the manual steps each restore requires.
 tags: [volsync, restic, cnpg, barman, backup, disaster-recovery]
 status: stable
+<<<<<<< Updated upstream
 generated: { by: claude-code/opus-5, at: 2026-12-10T10:30:00Z }
+=======
+generated: { by: claude-code/opus-5-5, at: 2026-12-09T10:00:00Z }
+>>>>>>> Stashed changes
 ---
 
 Both systems push off-cluster to third-party S3. Nothing is backed up into [Garage](/platform/storage.md).
@@ -33,7 +37,17 @@ That generous install timeout is not merely cautious. `upgradeRetries` does not 
 
 `dataSourceRef` is immutable once the PVC exists, so a volume that ships without one can never gain it by reconcile — the PVC has to be recreated. Every app-template volume therefore declares it up front, whether or not a restore is ever wanted. The converse bites a new app: the claim binds only through its destination, so one created while `dest-<vol>` is absent sits `Pending` indefinitely on `VolSyncPopulatorReplicationDestinationMissing`, with nothing to populate it from. The exceptions are [kanidm-cluster](/platform/identity-kanidm.md), whose claim template belongs to an operator: it ships the source alone, naming the operator's claim through `pvc`; and valheim, a new app whose `config` claim ships without the reference so it can bind at all — a restore there recreates the claim with it.
 
-Repository credentials (`RESTIC_REPOSITORY`, `RESTIC_PASSWORD`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) live in a per-app, per-volume Secret named `<app>-restic-<vol>`. The file holding it is an input of [`#VolsyncRestic`](/architecture/cue-layout.md) — `<workload>/secrets/restic.secret.yaml` — so a backup and the credential it cannot run without are declared together. CUE never reads ciphertext, so nothing checks the other half — that the named file really holds the Secret. A missing credential surfaces only on the first scheduled run.
+Repository credentials (`RESTIC_REPOSITORY`, `RESTIC_PASSWORD`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) live in a per-app, per-volume Secret named `<app>-restic-<vol>`, which [`#VolsyncRestic`](/workflows/secrets.md) declares itself, so a backup and the credential it cannot run without are declared together. A Secret `secrets-apply` has not applied surfaces only on the first scheduled run.
+
+## Reaching a repository
+
+`restic-nyx <app> <repository-path> [restic args…]` (dev shell) runs restic against `k8s-pvc-backup/<repository-path>` — `<app>/<vol>` unless `repositoryPath` overrides it — with the S3 credentials from `s3-backup` and the password from `restic-<app>`, read through `RESTIC_PASSWORD_COMMAND`. Without restic arguments it opens a shell with that environment. It needs only the vault, not the cluster.
+
+A repository opens with any of its keys, so its password rotates without a gap, and the vault holds one that opens it throughout:
+
+1. `restic-nyx <app> <path> key add` — opens with the vault's password and prompts for the new one.
+2. Save the new password to `restic-<app>`, then `secrets-apply`.
+3. `restic-nyx <app> <path> key remove <old-id>` — the vault's password is now the new key.
 
 # CNPG + barman-cloud (Postgres)
 
@@ -44,7 +58,7 @@ The plugin is a HelmRelease of its own in the `cnpg` namespace, `plugin-barman-c
 - **`ObjectStore`** (`barmancloud.cnpg.io/v1`) named `storj` — `s3://k8s-cnpg-backup` at `https://gateway.storjshare.io`, 30d retention, gzip WAL, credentials from `backup-s3-credentials`.
 - **`Cluster`** — three instances with required pod anti-affinity, storage and WAL on `longhorn-local-strict`, and the `barman-cloud.cloudnative-pg.io` plugin as `isWALArchiver`.
 - **`ScheduledBackup`** for base backups.
-- **Roles are declared, not created by hand**: `spec.managed.roles` lists each consumer with its own `passwordSecret`, one Secret per app.
+- **Roles are declared, not created by hand**: `spec.managed.roles` lists each consumer with its own `passwordSecret`, one Secret per app. Each carries `cnpg.io/reload`: without it CNPG never sees a Secret it does not own change, and a rotated password never reaches Postgres.
 
 Its cluster bootstraps from `recovery`, not `initdb` — `spec.bootstrap.recovery.source` names an `externalClusters` entry reading the object store, so a cluster recreated from scratch restores rather than starting empty. gotify declares a `Cluster` and nothing else: no `ObjectStore`, no WAL archiver plugin, no `ScheduledBackup`, and an `initdb` bootstrap — its database has no off-cluster copy at all. Its owner credentials are the operator-generated `gotify-cnpg-app`: the instance manager re-applies an application Secret's password whenever the Secret changes, so deleting it rotates the password.
 

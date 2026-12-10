@@ -124,6 +124,7 @@ import "strings"
 	name: string
 	// #Bundle supplies its own; a #ConfigBundle's Secrets name theirs.
 	namespace?: string
+	labels: [string]:      string
 	annotations: [string]: string
 
 	// A list of parts is joined in order.
@@ -136,6 +137,7 @@ import "strings"
 	_export: {
 		"name":        name
 		"namespace":   namespace
+		"labels":      labels
 		"annotations": annotations
 		_parts: {
 			for k, v in stringData {
