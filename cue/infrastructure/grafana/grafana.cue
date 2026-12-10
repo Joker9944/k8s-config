@@ -68,6 +68,7 @@ _grafana: schema.#Release & {
 	// (https://github.com/grafana/grafana/issues/82987), and with no
 	// persistence here the account does not outlive the pod.
 	values: {
+		annotations: _kanidmClient.reloadAnnotations
 		admin: {
 			existingSecret: "grafana-admin"
 			userKey:        "username"

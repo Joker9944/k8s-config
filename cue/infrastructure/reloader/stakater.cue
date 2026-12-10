@@ -14,7 +14,7 @@ bundle: schema.#Bundle & {
 }
 
 // Rolls a workload when a Secret it names in a reload annotation changes;
-// kanidm uses it to pick up its renewed certificate.
+// the consumers of kanidm's OAuth2 client Secrets use it.
 _reloader: schema.#Release & {
 	name:      "reloader"
 	namespace: bundle.namespace

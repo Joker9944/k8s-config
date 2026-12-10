@@ -5,12 +5,12 @@ description: How a Secret is declared in CUE without its values, and how secrets
 tags: [secrets, 1password, cue, kubectl]
 resource: pkgs/secrets-apply/secrets-apply.sh
 status: stable
-generated: { by: claude-code/opus-5-5, at: 2026-12-08T00:30:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-08T19:00:00Z }
 ---
 
 # Declaring
 
-A `#Secret` (`cue/schema/schema.cue`) carries a name, optional annotations and `stringData`, never a value. Each key is one part or a list of parts joined in order:
+A `#Secret` (`cue/schema/schema.cue`) carries a name, optional labels and annotations, and `stringData`, never a value. Each key is one part or a list of parts joined in order:
 
 | Part            | Meaning                                                               |
 | --------------- | --------------------------------------------------------------------- |

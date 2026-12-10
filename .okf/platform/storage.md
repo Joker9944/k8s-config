@@ -4,7 +4,7 @@ title: Storage
 description: The three Longhorn storage classes and when each is correct, plus the NFS and Garage object storage that sit outside Longhorn.
 tags: [longhorn, nfs, garage, s3, storage]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-11-23T18:00:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-08T20:00:00Z }
 ---
 
 # Longhorn classes
@@ -53,6 +53,6 @@ Consumers are Loki (chunks and indexes) and opencloud, which uses it as _primary
 
 Garage's usable capacity is one node's share, because every object is replicated to all three zones — 93 GiB, which loki and opencloud share.
 
-Administration is CLI-inside-the-pod; the [dev shell](/workflows/dev-environment.md) defines a `garage` alias that execs into `garage-0`.
+Administration is CLI-inside-the-pod; the [dev shell](/workflows/dev-environment.md) provides a `garage` wrapper that execs into `garage-0`.
 
 Garage is **not** where backups go — those leave the cluster entirely. See [backup and restore](/platform/backup-and-restore.md).

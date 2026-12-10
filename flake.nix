@@ -23,6 +23,8 @@
         pkgs = import nixpkgs { inherit system; };
 
         secrets-apply = pkgs.callPackage ./pkgs/secrets-apply { };
+        garage = pkgs.callPackage ./pkgs/garage.nix { };
+        restic-nyx = pkgs.callPackage ./pkgs/restic-nyx.nix { };
 
         envParts = [
           {
@@ -30,7 +32,6 @@
 
             shellHook = ''
               source <(kubectl completion bash)
-              alias garage="kubectl exec --tty --stdin --namespace garage garage-0 -c garage -- ./garage"
             '';
           }
           {
@@ -61,6 +62,12 @@
             package = secrets-apply;
           }
           {
+            package = garage;
+          }
+          {
+            package = restic-nyx;
+          }
+          {
             package = pkgs.grafana-alloy;
           }
           {
@@ -88,7 +95,7 @@
           # programs
           sops-pre-commit = pkgs.callPackage ./pkgs/sops-pre-commit.nix { flake = self; };
           capability-graph = pkgs.callPackage ./pkgs/capability-graph.nix { };
-          inherit secrets-apply;
+          inherit secrets-apply garage restic-nyx;
 
           # cue render
           cue-render-nyx-manifests = cueRender.nyxManifests;

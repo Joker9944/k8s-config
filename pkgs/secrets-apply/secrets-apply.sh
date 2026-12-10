@@ -26,7 +26,7 @@ manifest_program='
 		kind: "Secret",
 		type: "Opaque",
 		metadata: (
-			{name, namespace, labels: {"app.kubernetes.io/managed-by": "secrets-apply"}}
+			{name, namespace, labels: (.labels + {"app.kubernetes.io/managed-by": "secrets-apply"})}
 			+ if (.annotations | length) > 0 then {annotations} else {} end
 		),
 		stringData: (.stringData | map_values(map(

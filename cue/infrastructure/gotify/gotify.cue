@@ -83,7 +83,8 @@ _gotify: schema.#AppRelease & {
 		defaultPodOptions: podOptions & {labels: _logs.podLabels}
 
 		controllers: gotify: {
-			type: "deployment"
+			type:        "deployment"
+			annotations: _kanidmClient.reloadAnnotations
 			containers: gotify: schema.#Hardened & {
 				image: {
 					repository: "ghcr.io/gotify/server"

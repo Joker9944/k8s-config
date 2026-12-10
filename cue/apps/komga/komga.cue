@@ -44,7 +44,8 @@ _komga: schema.#AppRelease & {
 
 	values: {
 		controllers: komga: {
-			type: "statefulset"
+			type:        "statefulset"
+			annotations: _kanidmClient.reloadAnnotations
 			pod: {
 				securityContext: {
 					runAsUser:           uid

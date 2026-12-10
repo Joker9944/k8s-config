@@ -59,6 +59,7 @@ _headlamp: schema.#Release & {
 		// The chart binds cluster-admin to its own ServiceAccount by default.
 		// Every request carries the user's token, so the pod needs none.
 		clusterRoleBinding: create: false
+		deploymentAnnotations: _kanidmClient.reloadAnnotations
 
 		// Setting any field drops the chart's own defaults; runAsUser and
 		// runAsNonRoot still merge in from its values.yaml.

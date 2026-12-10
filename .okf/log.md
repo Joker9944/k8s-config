@@ -2,11 +2,18 @@
 
 ## 2026-12-10
 
+- Consumers of a kanidm OAuth2 client's Secret carry a Reloader annotation, so a rotated client secret rolls them — [identity](/platform/identity-kanidm.md), [certificates and PKI](/platform/certificates-and-pki.md)
 - `#VolsyncRestic.cacheCapacity` sizes the restic cache; jellyfin raises it to 4Gi — [backup and restore](/platform/backup-and-restore.md)
 - A stale restic lock is cleared through `spec.restic.unlock` — [backup and restore](/platform/backup-and-restore.md)
 
+## 2026-12-09
+
+- `restic-nyx` runs restic against a backup repository from the vault alone, and is how a repository password rotates; the restic credential is no longer described as a SOPS file — [backup and restore](/platform/backup-and-restore.md), [dev environment](/workflows/dev-environment.md)
+
 ## 2026-12-08
 
+- `garage` is a wrapper on the dev shell's PATH, not a shellHook alias, so it works under direnv in any shell — [dev environment](/workflows/dev-environment.md), [storage](/platform/storage.md)
+- servarr's role Secrets carry `cnpg.io/reload`, so CNPG applies a rotated password; `#Secret` takes labels — [backup and restore](/platform/backup-and-restore.md), [declared Secrets](/workflows/secrets.md)
 - SOPS is gone: no `.sops.yaml`, no `decryption` on level 3, no `sops-age` in bootstrap, no `secretFiles` plumbing; its guardrail moved to declared Secrets — [declared Secrets](/workflows/secrets.md), [Flux topology](/architecture/flux-topology.md), [CUE layout](/architecture/cue-layout.md), [dev environment](/workflows/dev-environment.md), [formatting and cspell](/workflows/formatting-and-cspell.md)
 - Secret values live in 1Password — [decision](/decisions/secrets-out-of-repo.md)
 - `#VolsyncRestic.repositoryPath` overrides the `<app>/<vol>` path; certs-config and kanidm-cluster leave SOPS, which leaves no Secret in it — [CUE layout](/architecture/cue-layout.md)

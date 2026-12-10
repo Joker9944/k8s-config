@@ -124,6 +124,7 @@ import "strings"
 	name: string
 	// #Bundle supplies its own; a #ConfigBundle's Secrets name theirs.
 	namespace?: string
+	labels: [string]:      string
 	annotations: [string]: string
 
 	// A list of parts is joined in order.
@@ -136,6 +137,7 @@ import "strings"
 	_export: {
 		"name":        name
 		"namespace":   namespace
+		"labels":      labels
 		"annotations": annotations
 		_parts: {
 			for k, v in stringData {
@@ -432,7 +434,8 @@ _mediaDataPath: "/chronos/media-data"
 
 // A confidential client authorising by group: every group in `groups` is
 // granted the same `scopes`. Anything else the CR takes goes in `spec`.
-// kaniop writes the credentials to `secretName` as CLIENT_ID and CLIENT_SECRET.
+// kaniop writes the credentials to `secretName` as CLIENT_ID and CLIENT_SECRET;
+// a consumer puts `reloadAnnotations` on its workload to roll when they change.
 #KanidmOAuth2Client: {
 	name:        string
 	ns:          string
@@ -445,6 +448,8 @@ _mediaDataPath: "/chronos/media-data"
 
 	secretName: "\(name)-kanidm-oauth2-credentials"
 	issuer:     "https://idm.vonarx.online/oauth2/openid/\(name)"
+
+	reloadAnnotations: "secret.reloader.stakater.com/reload": secretName
 
 	out: {
 		apiVersion: "kaniop.rs/v1beta1"

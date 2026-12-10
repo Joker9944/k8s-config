@@ -5,7 +5,7 @@ description: The two issuance paths — public ACME wildcard and a private root/
 tags: [cert-manager, tls, pki, trust-manager]
 resource: cue/infrastructure/certs-config
 status: stable
-generated: { by: claude-code/opus-5-5, at: 2026-12-08T00:30:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-10T14:00:00Z }
 ---
 
 # Public path
@@ -43,7 +43,7 @@ Two mechanisms, chosen by what is being copied:
 
 The two Bundles are `nyx-ca-cert-bundle` (intermediate + root, for namespaces labelled `vonarx.online/distribute-nyx-ca-cert-bundle: "true"`) and `public-nyx-ca-cert-bundle` (the same plus `useDefaultCAs`, label `vonarx.online/distribute-public-nyx-ca-cert-bundle: "true"`). Both are listed in the chart's `secretTargets.authorizedSecrets`, without which trust-manager refuses to write them.
 
-Delivery to a namespace is not delivery to a process: a `subPath` mount copies the Secret once at pod start and never again, and kanidmd re-reads its TLS files only on SIGHUP. kaniop therefore stamps a hash of the TLS Secret onto kanidm's pod template (`kanidm.kaniop.rs/tls-secret-hash`), so a renewal rolls the StatefulSet — a restart-length SSO blip roughly every 60 days. The `stakater` bundle's reloader does the same for a `secret.reloader.stakater.com/reload` annotation, which no workload carries at present.
+Delivery to a namespace is not delivery to a process: a `subPath` mount copies the Secret once at pod start and never again, and kanidmd re-reads its TLS files only on SIGHUP. kaniop therefore stamps a hash of the TLS Secret onto kanidm's pod template (`kanidm.kaniop.rs/tls-secret-hash`), so a renewal rolls the StatefulSet — a restart-length SSO blip roughly every 60 days. The `stakater` bundle's reloader does the same for any workload carrying a `secret.reloader.stakater.com/reload` annotation, as the [kanidm OAuth2 consumers](/platform/identity-kanidm.md) do.
 
 # Ordering
 

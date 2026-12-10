@@ -106,6 +106,7 @@ _cnpgSecretRef: {
 			defaultPodOptions: labels: _logs.podLabels
 
 			controllers: (app): {
+				if oidc == "native" {annotations: _kanidmClient.reloadAnnotations}
 				pod: securityContext: {
 					runAsUser:    uid
 					runAsGroup:   gid
@@ -526,6 +527,8 @@ bundle: schema.#Bundle & {
 		],
 		[for role in ["servarr", for a in _arrs {a.name}] {
 			name: "\(role)-cnpg-user"
+			// CNPG ignores changes to a Secret it does not own unless it carries this.
+			labels: "cnpg.io/reload": "true"
 			stringData: {
 				username: role
 				password: {item: "servarr-cnpg-\(role)", field: "password"}
