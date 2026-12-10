@@ -7,12 +7,14 @@
   gnutar,
   gzip,
   findutils,
+  gnugrep,
+  gnused,
   tzdata,
   ...
 }:
 dockerTools.buildLayeredImage {
   name = "base";
-  tag = "1.0.0";
+  tag = "1.1.0";
 
   contents = [
     # Utilities
@@ -27,6 +29,8 @@ dockerTools.buildLayeredImage {
     gnutar # Required for `kubectl cp`
     gzip # Required for `kubectl cp`
     findutils # Required for scripting
+    gnugrep # Required for scripting
+    gnused # Required for scripting
     tzdata # Allows for timezones to be set
   ];
 

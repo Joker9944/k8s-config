@@ -2,6 +2,7 @@
 
 ## 2026-12-10
 
+- `base` 1.1.0 adds grep and sed — [images and CI](/workflows/images-and-ci.md)
 - Consumers of a kanidm OAuth2 client's Secret carry a Reloader annotation, so a rotated client secret rolls them — [identity](/platform/identity-kanidm.md), [certificates and PKI](/platform/certificates-and-pki.md)
 - `#VolsyncRestic.cacheCapacity` sizes the restic cache; jellyfin raises it to 4Gi — [backup and restore](/platform/backup-and-restore.md)
 - A stale restic lock is cleared through `spec.restic.unlock` — [backup and restore](/platform/backup-and-restore.md)
