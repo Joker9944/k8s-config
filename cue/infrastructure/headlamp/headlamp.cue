@@ -39,11 +39,6 @@ _plugins: {
 	}
 }
 
-_base: schema.#PinnedImage & {image: {
-	repository: "ghcr.io/joker9944/base"
-	tag:        "1.0.0@sha256:612a1a68ad367e331c91e745597a79ac1e717bc16b0d06ffdeaeccef8a5e5094"
-}}
-
 _headlamp: schema.#Release & {
 	name:      "headlamp"
 	namespace: bundle.namespace
@@ -87,7 +82,7 @@ _headlamp: schema.#Release & {
 
 		initContainers: [{
 			name:            "plugins"
-			image:           "\(_base.image.repository):\(_base.image.tag)"
+			image:           "\(schema.#BaseImage.repository):\(schema.#BaseImage.tag)"
 			securityContext: schema.#Hardened.securityContext
 			command: ["/bin/sh", "-ec"]
 			args: [strings.Join([for n, p in _plugins {

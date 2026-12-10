@@ -54,7 +54,8 @@ _jellyfin: schema.#AppRelease & {
 		defaultPodOptions: labels: _logs.podLabels
 
 		controllers: jellyfin: {
-			type: "statefulset"
+			type:        "statefulset"
+			annotations: _kanidmClient.reloadAnnotations
 			pod: {
 				runtimeClassName: "nvidia-cdi"
 				securityContext: {
@@ -72,6 +73,18 @@ _jellyfin: schema.#AppRelease & {
 				affinity: nodeAffinity: requiredDuringSchedulingIgnoredDuringExecution: nodeSelectorTerms: [{
 					matchExpressions: [{key: "vonarx.online/nfs-host", operator: "Exists"}]
 				}]
+			}
+			// The SSO plugin reads its client secret from its own config, not the
+			// environment, so it is written there before each start.
+			initContainers: "sso-secret": schema.#Hardened & {
+				image: schema.#BaseImage
+				args: ["-c", """
+					f=/config/plugins/configurations/SSO-Auth.xml
+					[ -f "$f" ] || exit 0
+					grep -q '<OidSecret>' "$f" || { echo "no <OidSecret> in $f" >&2; exit 1; }
+					sed -i "s|<OidSecret>[^<]*</OidSecret>|<OidSecret>$CLIENT_SECRET</OidSecret>|" "$f"
+					"""]
+				env: CLIENT_SECRET: valueFrom: secretKeyRef: {name: _kanidmClient.secretName, key: "CLIENT_SECRET"}
 			}
 			containers: jellyfin: schema.#Hardened & {
 				image: {
@@ -133,8 +146,6 @@ _jellyfin: schema.#AppRelease & {
 
 _kanidmAdmins: schema.#KanidmGroup & {name: "jellyfin_admins", member: "media_admins", ns: bundle.namespace}
 _kanidmUsers: schema.#KanidmGroup & {name: "jellyfin_users", member: "media_users", ns: bundle.namespace}
-// The SSO plugin keeps its own copy of the client secret, entered in its
-// settings, so the credentials Secret is unread.
 _kanidmClient: schema.#KanidmOAuth2Client & {
 	name:        "jellyfin"
 	ns:          bundle.namespace

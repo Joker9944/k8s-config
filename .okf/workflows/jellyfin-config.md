@@ -4,7 +4,7 @@ title: Jellyfin's config
 description: Where Jellyfin keeps its settings inside the config volume, how to read them, and what to watch for when changing a file directly.
 tags: [jellyfin, config, kubectl]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-11-10T19:10:00Z }
+generated: { by: claude-code/opus-5-5, at: 2026-12-10T15:30:00Z }
 ---
 
 # Where it lives
@@ -66,7 +66,11 @@ is then staged rather than live: the installer writes
 then the dashboard describes the superseded copy, listing its repository as
 Unknown because that version no longer resolves against any configured manifest.
 Startup deletes the superseded directory, so a copy taken before the restart is
-the cheap way back. Which plugin serves SSO, and why, is
+the cheap way back. It matches versions by manifest `name`, not `guid`
+(`PluginManager.DiscoverPlugins`), so an upgrade that renames the plugin leaves
+the old directory in place and both assemblies load: SSO's 4.0.0.4 → 5.1.1, which
+went from `SSO-Auth` to `SSO Authentication`, failed every `/sso/OID/start/`
+request with an `AmbiguousMatchException` until the old directory was deleted. Which plugin serves SSO, and why, is
 [its own decision](/decisions/jellyfin-sso-plugin.md).
 
 `EnableMetrics` is `false` on purpose, and turning it on is the whole of what puts
