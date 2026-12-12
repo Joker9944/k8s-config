@@ -20,7 +20,7 @@ let uid = 568
 // Spelled as a repository/tag pair for renovate's image manager.
 _image: {
 	repository: "kanidm/server"
-	tag:        "1.12.2@sha256:555618fc71aa5cbbacf0041136f8a5430615ee215d677386594726abcc18dbf0"
+	tag:        "1.12.2@sha256:603e4586ebde5a6f90d4ba579f44a25813d831da80576906208bd4df248ecbea"
 }
 
 _cert: {
