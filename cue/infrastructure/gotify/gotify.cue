@@ -131,7 +131,7 @@ _gotify: schema.#AppRelease & {
 			initContainers: postgresql: schema.#Hardened & {
 				image: {
 					repository: "ghcr.io/joker9944/postgresql-client"
-					tag:        "4.0.0@sha256:200d506def33161bb01f2265b1fa759649d74f659ddd4f29f04d6a2b058cc4c1"
+					tag:        "4.0.0@sha256:c8e6bcfe8e6656dcd41ce8688703820503dc1f270a49233ae2ba6b9691b733ff"
 				}
 				env: {
 					PGHOST: valueFrom: secretKeyRef: {name: dbSecret, key: "host"}
