@@ -287,7 +287,7 @@ _arrs: [
 		instanceName:  "Sonarr Anime"
 		image: {
 			repository: "ghcr.io/home-operations/sonarr"
-			tag:        "5.0.0.3041@sha256:ec7797f30e65cc411fba6768ed575337a5787de7d06c382173df610f2d23a317"
+			tag:        "5.0.0.3119@sha256:921745682cc184349373b740a146596adb6289e3a17377cdacccebaa49f8eab0"
 		}
 		uid: 6006, port: 8989
 		cpu: "40m", mem: {request: "500Mi", limit: "700Mi"}
@@ -298,7 +298,7 @@ _arrs: [
 		instanceName:  "Sonarr Standard"
 		image: {
 			repository: "ghcr.io/home-operations/sonarr"
-			tag:        "5.0.0.3041@sha256:ec7797f30e65cc411fba6768ed575337a5787de7d06c382173df610f2d23a317"
+			tag:        "5.0.0.3119@sha256:921745682cc184349373b740a146596adb6289e3a17377cdacccebaa49f8eab0"
 		}
 		uid: 6006, port: 8989
 		cpu: "40m", mem: {request: "500Mi", limit: "700Mi"}
