@@ -186,7 +186,7 @@ _opencloud: schema.#Release & {
 			// the memory profile, so it is pinned like every other image here.
 			image: {
 				repository: "apache/tika"
-				tag:        "4.2.0-full@sha256:12a6b0332f1c047dc80489f336ca39fb2332e1810e75cc84e7b07a9b502c1cb0"
+				tag:        "4.3.0-full@sha256:e1355a6497d8250d76e62ec7e71eb9e48f3c6a713b2130a5ca1dd85c61a30aff"
 			}
 
 			// That child takes MaxRAMPercentage=60 of the limit and shares the cgroup
