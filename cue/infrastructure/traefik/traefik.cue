@@ -167,7 +167,7 @@ _oidcRedis: schema.#Release & {
 	namespace: bundle.namespace
 	chart:     "redis-replication"
 	// renovate: datasource=helm packageName=redis-replication registryUrl=https://ot-container-kit.github.io/helm-charts
-	version:    "0.17.1"
+	version:    "0.17.3"
 	sourceName: "ot-helm"
 
 	values: redisReplication: redisSecret: {
