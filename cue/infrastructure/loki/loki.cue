@@ -60,7 +60,7 @@ _loki: schema.#Release & {
 	namespace: bundle.namespace
 	chart:     "loki"
 	// renovate: datasource=helm packageName=loki registryUrl=https://grafana-community.github.io/helm-charts
-	version:    "21.6.6"
+	version:    "21.6.7"
 	sourceName: _grafana.name
 
 	// Loki expands these out of its environment at startup — the chart passes
