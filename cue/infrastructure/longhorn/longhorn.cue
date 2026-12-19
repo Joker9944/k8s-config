@@ -60,7 +60,7 @@ _longhorn: schema.#Release & {
 	namespace: bundle.namespace
 	chart:     "longhorn"
 	// renovate: datasource=helm packageName=longhorn registryUrl=https://charts.longhorn.io
-	version:    "1.13.0"
+	version:    "1.13.1"
 	sourceName: "longhorn"
 
 	// A manager DaemonSet plus CSI plugins roll across all four nodes, so the
