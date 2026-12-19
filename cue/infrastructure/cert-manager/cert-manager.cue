@@ -19,7 +19,7 @@ _certManager: schema.#Release & {
 	namespace: bundle.namespace
 	chart:     "cert-manager"
 	// renovate: datasource=helm packageName=cert-manager registryUrl=https://charts.jetstack.io
-	version:    "v1.21.3"
+	version:    "v1.22.0"
 	sourceName: "jetstack"
 
 	values: "crds": enabled: true
