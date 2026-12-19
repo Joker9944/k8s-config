@@ -220,7 +220,7 @@ _bridge: schema.#AppRelease & {
 			containers: bridge: schema.#Hardened & {
 				image: {
 					repository: "ghcr.io/druggeri/alertmanager_gotify_bridge"
-					tag:        "2.3.2@sha256:242441023c6a7956fc7bcdd30350a8fed38f791e703d670aa286fc0465f88b41"
+					tag:        "2.3.4@sha256:c121b35f6312c89c5fd7a95e5f7a88e7e488ac85bab9e2836fb593594078a4ef"
 				}
 				env: {
 					GOTIFY_ENDPOINT:     "http://gotify/message"
