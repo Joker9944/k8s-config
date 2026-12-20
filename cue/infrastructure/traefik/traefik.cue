@@ -64,7 +64,7 @@ _traefik: schema.#Release & {
 	namespace: bundle.namespace
 	chart:     "traefik"
 	// renovate: datasource=helm packageName=traefik registryUrl=https://traefik.github.io/charts
-	version:    "43.1.0"
+	version:    "43.3.1"
 	sourceName: _traefikRepo.name
 	crds:       true
 
