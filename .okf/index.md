@@ -42,6 +42,7 @@ GitOps configuration for **nyx** — a four-node Kubernetes cluster reconciled b
 - [Jellyseerr is now seerr](decisions/jellyseerr-is-now-seerr.md) - the image follows the rename; the namespace, PVC, restic repo and host do not.
 - [Upgrades roll back, installs do not](decisions/helm-remediation-policy.md) - rollback-and-retry on upgrade; install remediation is an uninstall that would delete Postgres.
 - [Secret values live in 1Password](decisions/secrets-out-of-repo.md) - declared in CUE without values, applied by a local script; no ciphertext in git, no vault token in the cluster.
+- [volsync stays; Longhorn's successor is open](decisions/storage-driver-successor.md) - restic over Longhorn backups; the driver shortlist and the constraints that decide it.
 - [The Nix binary cache is not in the cluster](decisions/nix-cache-not-in-cluster.md) - harmonia on mother, in nix-config; attic redirected clients to Garage's in-cluster endpoint.
 
 # Workflows

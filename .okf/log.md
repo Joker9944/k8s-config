@@ -2,6 +2,7 @@
 
 ## 2026-12-10
 
+- volsync stays over Longhorn backups; the CSI driver successor is an open decision — [storage driver successor](/decisions/storage-driver-successor.md)
 - A jellyfin plugin upgrade that renames the plugin leaves the old version loaded beside it — [Jellyfin's config](/workflows/jellyfin-config.md)
 - `base`'s pin is shared as `#BaseImage` — [images and CI](/workflows/images-and-ci.md)
 - `base` 1.1.0 adds grep and sed — [images and CI](/workflows/images-and-ci.md)

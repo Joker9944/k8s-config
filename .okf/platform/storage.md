@@ -9,7 +9,7 @@ generated: { by: claude-code/opus-5-5, at: 2026-12-08T20:00:00Z }
 
 # Longhorn classes
 
-The chart's default `longhorn` class is replicated. `cue/infrastructure/longhorn-config` adds two single-replica classes, both `allowVolumeExpansion: true`:
+The chart's default `longhorn` class is replicated. Whether Longhorn itself stays is [open](/decisions/storage-driver-successor.md). `cue/infrastructure/longhorn-config` adds two single-replica classes, both `allowVolumeExpansion: true`:
 
 | Class                   | `dataLocality` | Replicas | Intended for                                                                                                                                  |
 | ----------------------- | -------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
