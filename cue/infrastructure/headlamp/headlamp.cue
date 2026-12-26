@@ -44,7 +44,7 @@ _headlamp: schema.#Release & {
 	namespace: bundle.namespace
 	chart:     "headlamp"
 	// renovate: datasource=helm packageName=headlamp registryUrl=https://kubernetes-sigs.github.io/headlamp/
-	version:    "0.46.0"
+	version:    "0.47.0"
 	sourceName: _repo.name
 
 	"host":  host
