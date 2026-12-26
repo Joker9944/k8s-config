@@ -264,7 +264,7 @@ _arrs: [
 		instanceName: "Prowlarr"
 		image: {
 			repository: "ghcr.io/home-operations/prowlarr"
-			tag:        "3.2.0.5840@sha256:736df3c558c88ead5bcb132e7325855c58434ff3254a9dbc514a3501788a7a3c"
+			tag:        "3.2.1.5871@sha256:7c632a95c5a5d131c7df5a448eb022b7d4c0634836bea2196efae24fbdce16dc"
 		}
 		uid: 568, gid: 568, port: 9696
 		cpu: "30m", mem: {request: "400Mi", limit: "700Mi"}
