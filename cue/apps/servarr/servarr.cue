@@ -276,7 +276,7 @@ _arrs: [
 		instanceName:  "Radarr Standard"
 		image: {
 			repository: "ghcr.io/home-operations/radarr"
-			tag:        "7.1.1.11035@sha256:413f77b7d1620fab6cf6910f1872d86326d0f18bb6eef9c5c98cdbb497670a2c"
+			tag:        "7.1.2.11103@sha256:ea10683a300bada07014f0aced845487aeef8b0956e179b9a183bcfcb7c9ef73"
 		}
 		uid: 6005, port: 7878
 		cpu: "20m", mem: {request: "500Mi", limit: "700Mi"}
