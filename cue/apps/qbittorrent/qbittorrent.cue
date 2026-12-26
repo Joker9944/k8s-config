@@ -108,6 +108,7 @@ _qbittorrent: schema.#AppRelease & {
 						BLOCK_MALICIOUS:           "off"
 						// the pod resolves through kube-dns, outside the tunnel
 						DNS_KEEP_NAMESERVER: "on"
+						DNS_SERVER:          "off"
 					}
 					envFrom: [{secretRef: name: vpnSecret}]
 					probes: {

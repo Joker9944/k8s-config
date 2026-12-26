@@ -4,7 +4,7 @@ title: Networking and ingress
 description: The WireGuard edge the cluster is reached through, Traefik entrypoints and plugins, the middleware chain every public service sits behind, the tailnet path that carries everything else, and why the VPN sidecar is kept out of pod DNS.
 tags: [traefik, wireguard, ingress, middleware, tailscale]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-11-26T15:30:00Z }
+generated: { by: claude-code/opus-5, at: 2026-12-26T10:10:00Z }
 ---
 
 # The edge
@@ -83,7 +83,7 @@ The cluster serves no LAN DNS of its own; that moved off-cluster with the addres
 
 Pods inherit the node's search domains, so every pod's `resolv.conf` carries the tailnet domain (`#TailnetDomain`, `stoat-herring.ts.net`) after the three `.cluster.local` entries, at `ndots:5`. kube-dns answers the walk correctly; gluetun's resolver does not.
 
-**[qbittorrent](/architecture/app-template-pattern.md) keeps gluetun out of DNS entirely.** `DNS_KEEP_NAMESERVER=on` leaves `resolv.conf` untouched and starts no DNS server, so the pod resolves through kube-dns, in plaintext and outside the tunnel. Lookups leak — tracker hostnames included — and peer and tracker traffic still leave over `wg0`. That exposes nothing new: prowlarr and the other *arrs run without a VPN and already resolve the same indexer and tracker hosts through kube-dns. `FIREWALL_OUTBOUND_SUBNETS` already admits the ServiceCIDR. The setting exists only through v3.41.x; later releases replace it with `DNS_UPSTREAM_PLAIN_ADDRESSES`, which keeps gluetun's server in the path and with it both failures below.
+**[qbittorrent](/architecture/app-template-pattern.md) keeps gluetun out of DNS entirely.** `DNS_KEEP_NAMESERVER=on` leaves `resolv.conf` untouched and `DNS_SERVER=off` starts no DNS server, so the pod resolves through kube-dns, in plaintext and outside the tunnel. Lookups leak — tracker hostnames included — and peer and tracker traffic still leave over `wg0`. That exposes nothing new: prowlarr and the other *arrs run without a VPN and already resolve the same indexer and tracker hosts through kube-dns. `FIREWALL_OUTBOUND_SUBNETS` already admits the ServiceCIDR. Both are needed: from v3.41.4 gluetun starts its server before the tunnel unless `DNS_SERVER=off`, and with the nameserver kept that start drops its own ready signal and hangs startup before the health server listens. The setting exists only through v3.41.x; later releases replace it with `DNS_UPSTREAM_PLAIN_ADDRESSES`, which keeps gluetun's server in the path and with it both failures below.
 
 Left in charge, gluetun's resolver breaks the pod in two ways:
 

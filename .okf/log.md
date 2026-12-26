@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-26
+
+- qbittorrent's gluetun also sets `DNS_SERVER=off`; v3.41.4 hangs at startup on `DNS_KEEP_NAMESERVER` alone — [networking and ingress](/platform/networking-and-ingress.md)
+
 ## 2026-12-10
 
 - volsync stays over Longhorn backups; the CSI driver successor is an open decision — [storage driver successor](/decisions/storage-driver-successor.md)
