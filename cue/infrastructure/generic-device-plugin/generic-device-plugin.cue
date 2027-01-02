@@ -36,7 +36,7 @@ _genericDevicePlugin: schema.#AppRelease & {
 			containers: "generic-device-plugin": schema.#HardenedPrivileged & {
 				image: {
 					repository: "squat/generic-device-plugin"
-					tag:        "latest@sha256:80bb979734d44e73c1a1905c93c9d84a41dcfd1713b71de16650c66188ae6d55"
+					tag:        "latest@sha256:3be9376c0f4b39944cd90a4945c247ee00a963d346eecdf3a0e7e0830372feba"
 				}
 				resources: {
 					requests: {cpu: "50m", memory: "10Mi"}
